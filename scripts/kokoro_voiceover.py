@@ -2,7 +2,7 @@
 
 Usage:
   .venv-tts/bin/python scripts/kokoro_voiceover.py ww2/script.md public/ww2/voiceover.mp3 \
-      [--voice bm_george] [--speed 0.92] [--pause 0.7]
+      [--voice bm_fable] [--speed 0.77] [--pause 0.7]
 
 Reads the script paragraph by paragraph, joins them with a short pause,
 normalises loudness for YouTube (-16 LUFS) and writes a 192 kbps mono MP3.
@@ -10,6 +10,7 @@ Model files live in models/kokoro/ (see CLAUDE.md).
 """
 
 import argparse
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -20,13 +21,41 @@ from kokoro_onnx import Kokoro
 
 ROOT = Path(__file__).resolve().parent.parent
 
+ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+
+
+def two_digits(n: int) -> str:
+    if n < 20:
+        return ONES[n]
+    return TENS[n // 10] + ("" if n % 10 == 0 else "-" + ONES[n % 10])
+
+
+def say_years(text: str) -> str:
+    """Spell years 1100–1999 the way people say them (1918 -> "nineteen eighteen").
+
+    Some voices otherwise read 1918 as "nineteen hundred and eighteen".
+    Years 2000+ are left alone ("twenty ten" vs "two thousand ten" is a style choice).
+    """
+
+    def spell(m: re.Match[str]) -> str:
+        y = int(m.group(0))
+        hi, lo = divmod(y, 100)
+        if lo == 0:
+            return f"{two_digits(hi)} hundred"
+        if lo < 10:
+            return f"{two_digits(hi)} oh {ONES[lo]}"
+        return f"{two_digits(hi)} {two_digits(lo)}"
+
+    return re.sub(r"\b1[1-9]\d\d\b", spell, text)
+
 
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("script")
     p.add_argument("out")
-    p.add_argument("--voice", default="bm_george")
-    p.add_argument("--speed", type=float, default=0.92)
+    p.add_argument("--voice", default="bm_fable")
+    p.add_argument("--speed", type=float, default=0.77)
     p.add_argument("--pause", type=float, default=0.7, help="seconds of silence between paragraphs")
     p.add_argument("--lang", default="en-gb")
     args = p.parse_args()
@@ -40,7 +69,7 @@ def main() -> None:
     chunks: list[np.ndarray] = []
     sr = 24000
     for i, para in enumerate(paragraphs, 1):
-        audio, sr = kokoro.create(para, voice=args.voice, speed=args.speed, lang=args.lang)
+        audio, sr = kokoro.create(say_years(para), voice=args.voice, speed=args.speed, lang=args.lang)
         chunks.append(audio)
         if i < len(paragraphs):
             chunks.append(np.zeros(int(sr * args.pause), dtype=audio.dtype))

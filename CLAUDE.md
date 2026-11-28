@@ -16,7 +16,7 @@
 - **Model:** `eleven_v4`, **1 take** (`generations_count: 1`). Price it first with `estimate_only` (about 1 credit per character); the account is on the free plan (10,000 credits/month).
 - **Length limit:** at most 5,000 characters per request. Split longer scripts at a paragraph break, generate each part, then join them with ffmpeg using a ~0.7 s silence gap.
 - **Download:** clips are served from `elevenlabsusercontent.com`, which is allowed in the History-Channel environment. Save the result as `voiceover.mp3` (192 kbps mono).
-- **When ElevenLabs credits run short:** use Kokoro (free, local, Apache-2.0), voice **George** (`bm_george`) at speed 0.92 (≈ Artaius's pace):
+- **When ElevenLabs credits run short:** use Kokoro (free, local, Apache-2.0), voice **Fable** (`bm_fable`) at speed 0.77 (≈ Artaius's pace; years are spelled out automatically so 1918 reads as "nineteen eighteen"):
   `.venv-tts/bin/python scripts/kokoro_voiceover.py <script.md> public/<video>/voiceover.mp3`
   Setup if missing: `uv venv --python 3.12 .venv-tts && uv pip install --python .venv-tts/bin/python kokoro-onnx soundfile`, then download `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the kokoro-onnx GitHub release `model-files-v1.0` into `models/kokoro/` (git-ignored). Used for World War Two Explained.
 

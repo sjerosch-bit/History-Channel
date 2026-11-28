@@ -98,7 +98,7 @@ export const WW2Video: React.FC = () => {
         <TimelineBar />
       </Track>
       <Track name="Voice">
-        <Audio name="Narration (Kokoro, George)" src={staticFile("ww2/voiceover.mp3")} />
+        <Audio name="Narration (Kokoro, Fable)" src={staticFile("ww2/voiceover.mp3")} />
       </Track>
     </AbsoluteFill>
   );

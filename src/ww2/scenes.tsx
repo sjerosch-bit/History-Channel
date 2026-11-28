@@ -770,7 +770,7 @@ export const W27Hiroshima: React.FC = () => {
     <SceneFrame>
       <Stage>
         <g opacity={lin(t, drop, drop + 0.4, 1, 0)}>
-          <J.City x={660} y={500} s={6} />
+          <J.City x={685} y={400} s={5.5} />
         </g>
         <J.Plane x={-300 + lin(t, 0, drop + 2, 0, 1) * 2400} y={140} s={1.1} />
         <g opacity={cloud} transform={`translate(960 940) scale(${0.4 + cloud * 0.6}) translate(-960 -940)`}>
