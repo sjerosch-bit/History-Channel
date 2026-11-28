@@ -11,3 +11,13 @@ Config.setRspack(true);
 Config.setVideoImageFormat("jpeg");
 Config.setOverwriteOutput(true);
 Config.setDefaultPremountInSeconds(2);
+
+// In the cloud workspace, use the preinstalled headless Chromium instead of
+// downloading one. On other machines this path doesn't exist and Remotion
+// falls back to its own browser.
+import fs from "node:fs";
+const CLOUD_CHROME =
+  "/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell";
+if (fs.existsSync(CLOUD_CHROME)) {
+  Config.setBrowserExecutable(CLOUD_CHROME);
+}

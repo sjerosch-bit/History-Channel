@@ -1,0 +1,281 @@
+{
+  "audioEnd": 491.162,
+  "total": 501.162,
+  "scenes": [
+    {
+      "id": 1,
+      "start": 0.0,
+      "cue": "From a wrong turn",
+      "end": 2.202
+    },
+    {
+      "id": 2,
+      "start": 2.202,
+      "cue": "to enemy soldiers swapping",
+      "end": 5.603
+    },
+    {
+      "id": 3,
+      "start": 5.603,
+      "cue": "to a man killed one minute",
+      "end": 9.424
+    },
+    {
+      "id": 4,
+      "start": 9.424,
+      "cue": "this is World War One",
+      "end": 22.649
+    },
+    {
+      "id": 5,
+      "start": 22.649,
+      "cue": "But first, Sarajevo",
+      "end": 34.513
+    },
+    {
+      "id": 6,
+      "start": 34.513,
+      "cue": "That morning, someone threw",
+      "end": 43.417
+    },
+    {
+      "id": 7,
+      "start": 43.417,
+      "cue": "Later, they decided",
+      "end": 54.585
+    },
+    {
+      "id": 8,
+      "start": 54.585,
+      "cue": "Standing on that corner",
+      "end": 68.117
+    },
+    {
+      "id": 9,
+      "start": 68.117,
+      "cue": "He fired twice",
+      "end": 73.682
+    },
+    {
+      "id": 10,
+      "start": 73.682,
+      "cue": "Exactly one month later",
+      "end": 96.592
+    },
+    {
+      "id": 11,
+      "start": 96.592,
+      "cue": "Germany's plan was",
+      "end": 113.659
+    },
+    {
+      "id": 12,
+      "start": 113.659,
+      "cue": "And here is the quiet strangeness",
+      "end": 129.486
+    },
+    {
+      "id": 13,
+      "start": 129.486,
+      "cue": "Most people believed",
+      "end": 139.849
+    },
+    {
+      "id": 14,
+      "start": 139.849,
+      "cue": "Both armies started digging",
+      "end": 149.914
+    },
+    {
+      "id": 15,
+      "start": 149.914,
+      "cue": "Life in those trenches",
+      "end": 160.601
+    },
+    {
+      "id": 16,
+      "start": 160.601,
+      "cue": "Which makes what happened next",
+      "end": 184.977
+    },
+    {
+      "id": 17,
+      "start": 184.977,
+      "cue": "Because the war that followed",
+      "end": 209.82
+    },
+    {
+      "id": 18,
+      "start": 209.82,
+      "cue": "The war spread far beyond",
+      "end": 234.177
+    },
+    {
+      "id": 19,
+      "start": 234.177,
+      "cue": "Then came 1916",
+      "end": 245.024
+    },
+    {
+      "id": 20,
+      "start": 245.024,
+      "cue": "And on the 1st of July",
+      "end": 261.315
+    },
+    {
+      "id": 21,
+      "start": 261.315,
+      "cue": "In September, the first tanks",
+      "end": 271.623
+    },
+    {
+      "id": 22,
+      "start": 271.623,
+      "cue": "By 1917, every country",
+      "end": 279.549
+    },
+    {
+      "id": 23,
+      "start": 279.549,
+      "cue": "The first came from Russia",
+      "end": 299.397
+    },
+    {
+      "id": 24,
+      "start": 299.397,
+      "cue": "The second came from a telegram",
+      "end": 319.69
+    },
+    {
+      "id": 25,
+      "start": 319.69,
+      "cue": "Germany had also gone back",
+      "end": 331.363
+    },
+    {
+      "id": 26,
+      "start": 331.363,
+      "cue": "Germany now had one chance",
+      "end": 348.116
+    },
+    {
+      "id": 27,
+      "start": 348.116,
+      "cue": "In August 1918, the Allies",
+      "end": 373.665
+    },
+    {
+      "id": 28,
+      "start": 373.665,
+      "cue": "Two days later",
+      "end": 384.748
+    },
+    {
+      "id": 29,
+      "start": 384.748,
+      "cue": "You would think that",
+      "end": 415.561
+    },
+    {
+      "id": 30,
+      "start": 415.561,
+      "cue": "And it could have ended there",
+      "end": 427.888
+    },
+    {
+      "id": 31,
+      "start": 427.888,
+      "cue": "It forced Germany to accept",
+      "end": 444.253
+    },
+    {
+      "id": 32,
+      "start": 444.253,
+      "cue": "When the war ended, more than",
+      "end": 469.344
+    },
+    {
+      "id": 33,
+      "start": 469.344,
+      "cue": "But the strangest detail",
+      "end": 484.93
+    },
+    {
+      "id": 34,
+      "start": 484.93,
+      "cue": "His name was Adolf Hitler",
+      "end": 501.162
+    }
+  ],
+  "beats": {
+    "two_shots": 14.876,
+    "carriage": 17.217,
+    "bomb": 36.004,
+    "car_behind": 39.125,
+    "wrong_turn": 50.331,
+    "reverse": 53.053,
+    "sandwich": 63.603,
+    "no_evidence": 65.004,
+    "fired": 68.567,
+    "twice": 69.088,
+    "both_dead": 70.069,
+    "a_serbia": 75.593,
+    "r_serbia": 85.997,
+    "g_austria": 87.758,
+    "f_russia": 90.039,
+    "within_week": 92.16,
+    "belgium": 102.645,
+    "promised": 105.266,
+    "britain_war": 109.908,
+    "related": 120.712,
+    "victoria": 125.014,
+    "family": 127.095,
+    "it_was_not": 132.817,
+    "marne": 136.998,
+    "machine_gun": 157.669,
+    "stopped": 168.395,
+    "climbed": 170.776,
+    "football": 178.602,
+    "no_general": 180.543,
+    "never_again": 182.465,
+    "gas": 193.314,
+    "cloud": 201.502,
+    "sank": 220.217,
+    "dead_1200": 224.14,
+    "americans": 226.482,
+    "evening": 249.617,
+    "dead_20k": 254.48,
+    "barely_moved": 269.191,
+    "tsar": 287.104,
+    "bolsheviks": 291.125,
+    "russia_out": 293.346,
+    "texas": 313.874,
+    "codebreakers": 317.358,
+    "us_war": 324.986,
+    "ran_out": 345.164,
+    "black_day": 357.212,
+    "hundred_days": 359.612,
+    "mutiny": 366.734,
+    "kaiser": 369.714,
+    "signed": 377.976,
+    "eleven": 382.017,
+    "gunther": 399.883,
+    "wave": 404.344,
+    "kept_going": 406.685,
+    "shot_1059": 408.146,
+    "remembered": 411.328,
+    "five_years": 424.536,
+    "blame": 429.298,
+    "land": 430.979,
+    "reparations": 432.139,
+    "foch": 434.4,
+    "almost_right": 441.862,
+    "stat_65": 445.644,
+    "stat_9": 449.625,
+    "stat_empires": 454.747,
+    "stat_2010": 461.731,
+    "furious": 480.558,
+    "hitler": 486.3,
+    "ww2": 489.641
+  }
+}
