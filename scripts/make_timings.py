@@ -1,7 +1,12 @@
 """Turn whisperX word timings into scene and beat timings for the WW1 video.
 
 Usage:
-  python3 scripts/make_timings.py
+  python3 scripts/make_timings.py                       # World War One (defaults below)
+  python3 scripts/make_timings.py --config ww2/timings_config.py \
+      --script ww2/script.md --words public/ww2/voiceover.words.json --out src/ww2/timings.json
+
+A config file defines SCENES (opening phrase of each scene, in order) and
+BEATS (name -> phrase). Without --config, the WW1 lists below are used.
 
 Reads script.md and public/voiceover.words.json, aligns the two word lists
 (the narrator reads the script exactly; whisperX writes numbers as digits),
@@ -9,9 +14,11 @@ then finds each scene's opening phrase and each beat phrase in the script and
 looks up when it is spoken. Writes src/ww1/timings.json.
 """
 
+import argparse
 import difflib
 import json
 import re
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -135,8 +142,19 @@ def norm(w: str) -> str:
 
 
 def main() -> None:
-    script_words = [w for w in (norm(x) for x in (ROOT / "script.md").read_text().split()) if w]
-    data = json.loads((ROOT / "public/voiceover.words.json").read_text())
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default=None)
+    ap.add_argument("--script", default="script.md")
+    ap.add_argument("--words", default="public/voiceover.words.json")
+    ap.add_argument("--out", default="src/ww1/timings.json")
+    args = ap.parse_args()
+    scenes_cfg, beats_cfg = SCENES, BEATS
+    if args.config:
+        cfg = runpy.run_path(str(ROOT / args.config))
+        scenes_cfg, beats_cfg = cfg["SCENES"], cfg["BEATS"]
+
+    script_words = [w for w in (norm(x) for x in (ROOT / args.script).read_text().split()) if w]
+    data = json.loads((ROOT / args.words).read_text())
     heard = data["words"]
     heard_norm = [norm(w["word"]) for w in heard]
 
@@ -164,7 +182,7 @@ def main() -> None:
 
     scenes = []
     pos = 0
-    for n, phrase in enumerate(SCENES, start=1):
+    for n, phrase in enumerate(scenes_cfg, start=1):
         idx = find(phrase, pos)
         pos = idx + 1
         start = 0.0 if n == 1 else max(0.0, time_of(idx) - LEAD_IN)
@@ -175,10 +193,11 @@ def main() -> None:
     for i, s in enumerate(scenes):
         s["end"] = scenes[i + 1]["start"] if i + 1 < len(scenes) else total
 
-    beats = {name: time_of(find(phrase)) for name, phrase in BEATS.items()}
+    beats = {name: time_of(find(phrase)) for name, phrase in beats_cfg.items()}
 
     out = {"audioEnd": round(audio_end, 3), "total": total, "scenes": scenes, "beats": beats}
-    path = ROOT / "src/ww1/timings.json"
+    path = ROOT / args.out
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=2))
     print(f"Wrote {path.relative_to(ROOT)}: {len(scenes)} scenes, {len(beats)} beats, total {total}s")
     for s in scenes:

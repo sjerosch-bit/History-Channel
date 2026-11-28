@@ -1,0 +1,259 @@
+{
+  "audioEnd": 480.545,
+  "total": 490.545,
+  "scenes": [
+    {
+      "id": 1,
+      "start": 0.0,
+      "cue": "From a painter rejected",
+      "end": 2.102
+    },
+    {
+      "id": 2,
+      "start": 2.102,
+      "cue": "to a secret code broken",
+      "end": 6.165
+    },
+    {
+      "id": 3,
+      "start": 6.165,
+      "cue": "to two cities each destroyed",
+      "end": 9.347
+    },
+    {
+      "id": 4,
+      "start": 9.347,
+      "cue": "this is World War Two",
+      "end": 24.34
+    },
+    {
+      "id": 5,
+      "start": 24.34,
+      "cue": "But first, the painter",
+      "end": 44.208
+    },
+    {
+      "id": 6,
+      "start": 44.208,
+      "cue": "On the 30th of January, 1933",
+      "end": 64.601
+    },
+    {
+      "id": 7,
+      "start": 64.601,
+      "cue": "Britain and France wanted to avoid",
+      "end": 88.803
+    },
+    {
+      "id": 8,
+      "start": 88.803,
+      "cue": "Then he made a deal",
+      "end": 103.723
+    },
+    {
+      "id": 9,
+      "start": 103.723,
+      "cue": "And here is how the war actually",
+      "end": 120.195
+    },
+    {
+      "id": 10,
+      "start": 120.195,
+      "cue": "The next morning, the 1st",
+      "end": 130.717
+    },
+    {
+      "id": 11,
+      "start": 130.717,
+      "cue": "For months, almost nothing",
+      "end": 145.765
+    },
+    {
+      "id": 12,
+      "start": 145.765,
+      "cue": "More than three hundred thousand",
+      "end": 156.211
+    },
+    {
+      "id": 13,
+      "start": 156.211,
+      "cue": "But the strangest moment came",
+      "end": 178.878
+    },
+    {
+      "id": 14,
+      "start": 178.878,
+      "cue": "Britain now stood almost alone",
+      "end": 201.365
+    },
+    {
+      "id": 15,
+      "start": 201.365,
+      "cue": "Unable to invade Britain",
+      "end": 222.947
+    },
+    {
+      "id": 16,
+      "start": 222.947,
+      "cue": "Six months later, the war became",
+      "end": 244.147
+    },
+    {
+      "id": 17,
+      "start": 244.147,
+      "cue": "Behind the front lines",
+      "end": 269.463
+    },
+    {
+      "id": 18,
+      "start": 269.463,
+      "cue": "In 1942, the tide began",
+      "end": 279.372
+    },
+    {
+      "id": 19,
+      "start": 279.372,
+      "cue": "And at Stalingrad",
+      "end": 292.564
+    },
+    {
+      "id": 20,
+      "start": 292.564,
+      "cue": "Part of the reason was a secret",
+      "end": 307.698
+    },
+    {
+      "id": 21,
+      "start": 307.698,
+      "cue": "They also learned to lie",
+      "end": 322.605
+    },
+    {
+      "id": 22,
+      "start": 322.605,
+      "cue": "On the 6th of June, 1944",
+      "end": 332.469
+    },
+    {
+      "id": 23,
+      "start": 332.469,
+      "cue": "Germany had one last gamble",
+      "end": 349.078
+    },
+    {
+      "id": 24,
+      "start": 349.078,
+      "cue": "After that, Germany was squeezed",
+      "end": 359.924
+    },
+    {
+      "id": 25,
+      "start": 359.924,
+      "cue": "On the 30th of April",
+      "end": 371.131
+    },
+    {
+      "id": 26,
+      "start": 371.131,
+      "cue": "But Japan fought on",
+      "end": 394.476
+    },
+    {
+      "id": 27,
+      "start": 394.476,
+      "cue": "So on the 6th of August",
+      "end": 406.925
+    },
+    {
+      "id": 28,
+      "start": 406.925,
+      "cue": "On the 15th of August",
+      "end": 418.013
+    },
+    {
+      "id": 29,
+      "start": 418.013,
+      "cue": "And it should have ended there",
+      "end": 440.809
+    },
+    {
+      "id": 30,
+      "start": 440.809,
+      "cue": "When the war ended, more than",
+      "end": 464.872
+    },
+    {
+      "id": 31,
+      "start": 464.872,
+      "cue": "But the strangest detail is this",
+      "end": 490.545
+    }
+  ],
+  "beats": {
+    "radio": 14.119,
+    "battleship": 17.421,
+    "crime": 19.362,
+    "rejected": 31.776,
+    "soldier": 34.098,
+    "politician": 38.862,
+    "rhineland": 56.302,
+    "austria": 58.642,
+    "munich": 68.752,
+    "peace": 82.078,
+    "rest_czech": 84.138,
+    "pact": 98.622,
+    "split": 101.605,
+    "staged": 116.342,
+    "invade_poland": 125.028,
+    "declare": 127.149,
+    "struck": 133.909,
+    "ardennes": 138.451,
+    "france_fell": 143.614,
+    "rescued": 150.338,
+    "same_carriage": 163.444,
+    "chair": 170.366,
+    "berlin_carriage": 174.147,
+    "churchill": 182.911,
+    "battle_britain": 193.061,
+    "blitz": 195.743,
+    "barbarossa": 208.863,
+    "moscow": 216.691,
+    "winter": 218.853,
+    "pearl": 230.744,
+    "killed_2400": 235.629,
+    "declared_us": 240.373,
+    "trains": 251.622,
+    "auschwitz": 257.746,
+    "six_million": 262.629,
+    "holocaust": 267.192,
+    "four_carriers": 276.78,
+    "surrendered_43": 284.467,
+    "turing": 297.278,
+    "reading": 304.745,
+    "inflatable": 313.45,
+    "it_worked": 321.694,
+    "landed": 324.555,
+    "bulge": 344.444,
+    "failed": 346.765,
+    "soviet_auschwitz": 352.59,
+    "reach_berlin": 357.753,
+    "ve_day": 365.197,
+    "islands": 376.727,
+    "iwo": 378.449,
+    "kamikaze": 385.938,
+    "refused": 392.004,
+    "hiroshima": 401.371,
+    "nagasaki": 403.212,
+    "missouri": 410.938,
+    "onoda": 424.766,
+    "decades": 429.809,
+    "surrender_74": 433.591,
+    "stat_100m": 442.32,
+    "stat_dead": 445.924,
+    "stat_civilians": 453.591,
+    "stat_un": 455.613,
+    "us_ussr": 467.629,
+    "nukes": 473.867,
+    "cold_war": 477.998
+  }
+}

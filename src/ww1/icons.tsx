@@ -6,7 +6,7 @@ import { C } from "./theme";
  * Place them with x/y (top-left, in 1920×1080 stage units) and s (scale).
  * `p` (0→1) draws the strokes on; `color` overrides the stroke colour.
  */
-type IconProps = {
+export type IconProps = {
   x: number;
   y: number;
   s?: number;
@@ -17,7 +17,7 @@ type IconProps = {
   rotate?: number;
 };
 
-const Icon: React.FC<IconProps & { children: React.ReactNode }> = ({
+export const Icon: React.FC<IconProps & { children: React.ReactNode }> = ({
   x,
   y,
   s = 1,

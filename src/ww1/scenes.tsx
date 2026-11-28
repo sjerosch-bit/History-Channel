@@ -10,28 +10,28 @@ import timings from "./timings.json";
 type BeatName = keyof typeof timings.beats;
 
 /** Current time in seconds within the scene. */
-const useT = () => {
+export const useT = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   return frame / fps;
 };
 
-const ease = (t: number, a: number, b: number, from = 0, to = 1) =>
+export const ease = (t: number, a: number, b: number, from = 0, to = 1) =>
   interpolate(t, [a, b], [from, to], { ...clamp, easing: Easing.bezier(0.45, 0, 0.2, 1) });
 
-const lin = (t: number, a: number, b: number, from = 0, to = 1) =>
+export const lin = (t: number, a: number, b: number, from = 0, to = 1) =>
   interpolate(t, [a, b], [from, to], clamp);
 
-const xy = (proj: GeoProjection, p: readonly [number, number] | readonly number[]) =>
+export const xy = (proj: GeoProjection, p: readonly [number, number] | readonly number[]) =>
   proj([p[0], p[1]]) ?? [0, 0];
 
-const line = (proj: GeoProjection, a: readonly number[], b: readonly number[]) => {
+export const line = (proj: GeoProjection, a: readonly number[], b: readonly number[]) => {
   const [x1, y1] = xy(proj, a);
   const [x2, y2] = xy(proj, b);
   return `M${x1} ${y1} L${x2} ${y2}`;
 };
 
-const arc = (proj: GeoProjection, a: readonly number[], b: readonly number[], bend = 0.25) => {
+export const arc = (proj: GeoProjection, a: readonly number[], b: readonly number[], bend = 0.25) => {
   const [x1, y1] = xy(proj, a);
   const [x2, y2] = xy(proj, b);
   const mx = (x1 + x2) / 2 - (y2 - y1) * bend;
@@ -40,7 +40,7 @@ const arc = (proj: GeoProjection, a: readonly number[], b: readonly number[], be
 };
 
 /** A small red pulsing marker. */
-const Pin: React.FC<{ x: number; y: number; t: number; r?: number }> = ({ x, y, t, r = 12 }) => (
+export const Pin: React.FC<{ x: number; y: number; t: number; r?: number }> = ({ x, y, t, r = 12 }) => (
   <g style={{ filter: RED_GLOW }}>
     <circle cx={x} cy={y} r={r} fill={C.red} stroke="none" />
     <circle cx={x} cy={y} r={r + ((t * 40) % 40)} stroke={C.red} strokeWidth={3} opacity={1 - ((t * 40) % 40) / 40} />
@@ -48,7 +48,7 @@ const Pin: React.FC<{ x: number; y: number; t: number; r?: number }> = ({ x, y, 
 );
 
 /** A red burst that flashes at time `at`. */
-const Flash: React.FC<{ x: number; y: number; at: number; t: number; s?: number }> = ({ x, y, at, t, s = 1.4 }) => {
+export const Flash: React.FC<{ x: number; y: number; at: number; t: number; s?: number }> = ({ x, y, at, t, s = 1.4 }) => {
   const o = interpolate(t, [at - 0.01, at, at + 0.5], [0, 1, 0], clamp);
   return o > 0 ? (
     <g opacity={o} style={{ filter: RED_GLOW }}>
@@ -66,7 +66,7 @@ const TrenchScene: React.FC<{ children?: React.ReactNode }> = ({ children }) => 
 );
 
 /** Snow falling across the frame. */
-const Snow: React.FC<{ t: number; count?: number; opacity?: number }> = ({ t, count = 46, opacity = 0.8 }) => (
+export const Snow: React.FC<{ t: number; count?: number; opacity?: number }> = ({ t, count = 46, opacity = 0.8 }) => (
   <g opacity={opacity} stroke="none" fill={C.white}>
     {Array.from({ length: count }).map((_, i) => {
       const x0 = random(`sx${i}`) * 1920;

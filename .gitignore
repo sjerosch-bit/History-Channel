@@ -9,3 +9,5 @@ out
 # whisperX Python environment (recreate with uv, see CLAUDE.md)
 .venv-whisperx
 __pycache__
+models/
+.venv-tts

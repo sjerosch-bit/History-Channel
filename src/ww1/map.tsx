@@ -28,6 +28,13 @@ export const GROUPS: Record<string, string[]> = {
   USA: ["United States of America"],
   Mexico: ["Mexico"],
   Ottoman: ["Turkey"],
+  // World War Two groupings (modern borders approximating 1939)
+  USSR: ["Russia", "Belarus", "Ukraine", "Lithuania", "Latvia", "Estonia", "Moldova"],
+  Poland: ["Poland"],
+  Czechoslovakia: ["Czechia", "Slovakia"],
+  Austria: ["Austria"],
+  Japan: ["Japan"],
+  Italy: ["Italy"],
 };
 
 const namesOf = (group: string) => GROUPS[group] ?? [group];
@@ -38,6 +45,9 @@ export const VIEWS = {
   west: [[-6, 46.5], [12, 53.5]] as [[number, number], [number, number]],
   balkans: [[12, 41], [24, 47.5]] as [[number, number], [number, number]],
   atlantic: [[-125, 14], [32, 62]] as [[number, number], [number, number]],
+  europeWide: [[-11, 36], [52, 63]] as [[number, number], [number, number]],
+  central: [[4, 45.5], [26, 55.5]] as [[number, number], [number, number]],
+  channel: [[-6, 48.5], [8, 53.6]] as [[number, number], [number, number]],
 };
 
 export const useProjection = (
@@ -149,6 +159,16 @@ export const PLACES = {
   washington: [-77.04, 38.9],
   versailles: [2.12, 48.8],
   spa: [5.87, 50.49],
+  munich: [11.58, 48.14],
+  gleiwitz: [18.67, 50.29],
+  warsaw: [21.01, 52.23],
+  dunkirk: [2.38, 51.03],
+  moscow: [37.62, 55.76],
+  stalingrad: [44.52, 48.71],
+  normandy: [-0.6, 49.35],
+  bastogne: [5.72, 50.0],
+  auschwitz: [19.2, 50.03],
+  rhineland: [7.0, 50.5],
 } as const;
 
 /** The Western Front line, Belgian coast to the Swiss border (approximate). */
