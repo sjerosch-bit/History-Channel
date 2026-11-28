@@ -10,3 +10,9 @@
     then unpack NLTK `punkt_tab` into `.venv-whisperx/nltk_data/tokenizers/`.
   - Models download from Hugging Face on first use (CPU, int8). Use `--model large-v3` for best accuracy on final voiceovers.
 - **ffmpeg** is available system-wide.
+
+## Voiceovers (ElevenLabs) — use for every video
+- **Voice:** always "Artaius – Calm British Narrator", voice_id `b7MDAvO8w5EIC2H7xdXI`. Don't ask which voice to use.
+- **Model:** `eleven_v4`, **1 take** (`generations_count: 1`). Price it first with `estimate_only` (about 1 credit per character); the account is on the free plan (10,000 credits/month).
+- **Length limit:** at most 5,000 characters per request. Split longer scripts at a paragraph break, generate each part, then join them with ffmpeg using a ~0.7 s silence gap.
+- **Download:** clips are served from `elevenlabsusercontent.com`, which is allowed in the History-Channel environment. Save the result as `voiceover.mp3` (192 kbps mono).
