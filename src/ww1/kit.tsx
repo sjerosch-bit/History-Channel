@@ -127,16 +127,17 @@ export const Caption: React.FC<{
 };
 
 /** Full-frame SVG canvas (1920×1080 user units) with the house glow. */
-export const Stage: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }> = ({
-  children,
-  style,
-}) => (
+export const Stage: React.FC<{
+  children: React.ReactNode;
+  style?: React.CSSProperties;
+  strokeWidth?: number;
+}> = ({ children, style, strokeWidth = 4 }) => (
   <svg
     viewBox="0 0 1920 1080"
     style={{ position: "absolute", inset: 0, width: "100%", height: "100%", filter: GLOW, ...style }}
     fill="none"
     stroke={C.white}
-    strokeWidth={4}
+    strokeWidth={strokeWidth}
     strokeLinecap="round"
     strokeLinejoin="round"
   >

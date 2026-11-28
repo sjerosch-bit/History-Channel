@@ -1,5 +1,6 @@
-import { Composition } from "remotion";
+import { Composition, Folder, Still } from "remotion";
 import { WW1Video } from "./ww1/WW1Video";
+import { ThumbClock, ThumbMap, ThumbWrongTurn } from "./ww1/Thumbnail";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -12,6 +13,11 @@ export const RemotionRoot: React.FC = () => {
         width={1920}
         height={1080}
       />
+      <Folder name="Thumbnails">
+        <Still id="ThumbClock" component={ThumbClock} width={1920} height={1080} />
+        <Still id="ThumbWrongTurn" component={ThumbWrongTurn} width={1920} height={1080} />
+        <Still id="ThumbMap" component={ThumbMap} width={1920} height={1080} />
+      </Folder>
     </>
   );
 };
