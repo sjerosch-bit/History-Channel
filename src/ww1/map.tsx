@@ -35,6 +35,14 @@ export const GROUPS: Record<string, string[]> = {
   Austria: ["Austria"],
   Japan: ["Japan"],
   Italy: ["Italy"],
+  // Cold War
+  EasternBloc: ["Poland", "Czechia", "Slovakia", "Hungary", "Romania", "Bulgaria"],
+  China: ["China"],
+  NorthKorea: ["North Korea"],
+  SouthKorea: ["South Korea"],
+  Cuba: ["Cuba"],
+  Afghanistan: ["Afghanistan"],
+  Vietnam: ["Vietnam"],
 };
 
 const namesOf = (group: string) => GROUPS[group] ?? [group];
@@ -48,6 +56,10 @@ export const VIEWS = {
   europeWide: [[-11, 36], [52, 63]] as [[number, number], [number, number]],
   central: [[4, 45.5], [26, 55.5]] as [[number, number], [number, number]],
   channel: [[-6, 48.5], [8, 53.6]] as [[number, number], [number, number]],
+  korea: [[120, 33], [134, 43.5]] as [[number, number], [number, number]],
+  caribbean: [[-92, 18], [-72, 31.5]] as [[number, number], [number, number]],
+  asia: [[60, 5], [145, 55]] as [[number, number], [number, number]],
+  eurasia: [[-12, 20], [100, 66]] as [[number, number], [number, number]],
 };
 
 export const useProjection = (
@@ -169,6 +181,14 @@ export const PLACES = {
   bastogne: [5.72, 50.0],
   auschwitz: [19.2, 50.03],
   rhineland: [7.0, 50.5],
+  stettin: [14.55, 53.43],
+  trieste: [13.77, 45.65],
+  havana: [-82.38, 23.13],
+  miami: [-80.19, 25.76],
+  pyongyang: [125.75, 39.03],
+  seoul: [126.98, 37.57],
+  saigon: [106.66, 10.76],
+  kabul: [69.17, 34.53],
 } as const;
 
 /** The Western Front line, Belgian coast to the Swiss border (approximate). */

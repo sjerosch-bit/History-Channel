@@ -15,7 +15,7 @@ const beat = (sceneId: number, name: BeatName) =>
   timings.beats[name] - timings.scenes[sceneId - 1].start;
 
 /** A rotated red stamp, e.g. REJECTED or STAGED. */
-const Stamp: React.FC<{ text: string; at: number; out?: number; left: number; top: number; size?: number; rot?: number }> = ({
+export const Stamp: React.FC<{ text: string; at: number; out?: number; left: number; top: number; size?: number; rot?: number }> = ({
   text,
   at,
   out,
@@ -43,7 +43,7 @@ const Stamp: React.FC<{ text: string; at: number; out?: number; left: number; to
 );
 
 /** Big number + label card used for summaries. */
-const StatCard: React.FC<{ at: number; left: number; title: string; label: string; icon: React.ReactNode }> = ({
+export const StatCard: React.FC<{ at: number; left: number; title: string; label: string; icon: React.ReactNode }> = ({
   at,
   left,
   title,

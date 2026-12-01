@@ -1,0 +1,220 @@
+{
+  "audioEnd": 472.978,
+  "total": 482.978,
+  "scenes": [
+    {
+      "id": 1,
+      "start": 0.0,
+      "cue": "From a wall built overnight",
+      "end": 3.042
+    },
+    {
+      "id": 2,
+      "start": 3.042,
+      "cue": "to thirteen days when",
+      "end": 7.723
+    },
+    {
+      "id": 3,
+      "start": 7.723,
+      "cue": "to a man who may have saved",
+      "end": 12.184
+    },
+    {
+      "id": 4,
+      "start": 12.184,
+      "cue": "this is the Cold War",
+      "end": 28.097
+    },
+    {
+      "id": 5,
+      "start": 28.097,
+      "cue": "But first, the two winners",
+      "end": 54.475
+    },
+    {
+      "id": 6,
+      "start": 54.475,
+      "cue": "So across Eastern Europe",
+      "end": 74.965
+    },
+    {
+      "id": 7,
+      "start": 74.965,
+      "cue": "The first real test came",
+      "end": 95.311
+    },
+    {
+      "id": 8,
+      "start": 95.311,
+      "cue": "Instead, they flew everything in",
+      "end": 114.203
+    },
+    {
+      "id": 9,
+      "start": 114.203,
+      "cue": "Then the rules changed",
+      "end": 139.242
+    },
+    {
+      "id": 10,
+      "start": 139.242,
+      "cue": "The two superpowers never fought",
+      "end": 163.545
+    },
+    {
+      "id": 11,
+      "start": 163.545,
+      "cue": "The race moved into space",
+      "end": 187.663
+    },
+    {
+      "id": 12,
+      "start": 187.663,
+      "cue": "That same year, Berlin became",
+      "end": 212.385
+    },
+    {
+      "id": 13,
+      "start": 212.385,
+      "cue": "Then came the most dangerous",
+      "end": 235.034
+    },
+    {
+      "id": 14,
+      "start": 235.034,
+      "cue": "And here is how close",
+      "end": 266.411
+    },
+    {
+      "id": 15,
+      "start": 266.411,
+      "cue": "After that, both sides wanted",
+      "end": 284.603
+    },
+    {
+      "id": 16,
+      "start": 284.603,
+      "cue": "But the proxy wars went on",
+      "end": 303.499
+    },
+    {
+      "id": 17,
+      "start": 303.499,
+      "cue": "America won a different race",
+      "end": 329.376
+    },
+    {
+      "id": 18,
+      "start": 329.376,
+      "cue": "Which is why one night in 1983",
+      "end": 357.118
+    },
+    {
+      "id": 19,
+      "start": 357.118,
+      "cue": "By then, the Soviet Union was",
+      "end": 384.183
+    },
+    {
+      "id": 20,
+      "start": 384.183,
+      "cue": "But it fell in a way nobody",
+      "end": 412.094
+    },
+    {
+      "id": 21,
+      "start": 412.094,
+      "cue": "Within a year, Germany",
+      "end": 429.61
+    },
+    {
+      "id": 22,
+      "start": 429.61,
+      "cue": "The Cold War lasted more than",
+      "end": 449.033
+    },
+    {
+      "id": 23,
+      "start": 449.033,
+      "cue": "But the strangest detail is this",
+      "end": 482.978
+    }
+  ],
+  "beats": {
+    "ruins": 16.315,
+    "flag_down": 20.496,
+    "close": 23.336,
+    "america_believed": 39.217,
+    "soviet_party": 43.061,
+    "stalin": 48.165,
+    "fulton": 61.468,
+    "iron_curtain": 69.591,
+    "berlin_zone": 78.016,
+    "cut_roads": 88.859,
+    "flew_in": 96.041,
+    "two_million": 102.763,
+    "gave_up": 105.964,
+    "nato": 110.445,
+    "soviet_bomb": 118.656,
+    "china": 123.658,
+    "h_bomb": 129.982,
+    "arms_race": 136.426,
+    "korea_invade": 147.798,
+    "chinese": 150.46,
+    "stopped": 156.484,
+    "no_treaty": 160.006,
+    "sputnik": 169.14,
+    "beep": 174.306,
+    "new_york": 179.611,
+    "gagarin": 185.497,
+    "escaped": 190.936,
+    "wire": 198.703,
+    "split": 203.527,
+    "concrete": 208.812,
+    "cuba_found": 218.879,
+    "ninety": 223.662,
+    "ships": 226.284,
+    "blink": 233.088,
+    "depth": 244.027,
+    "torpedo": 248.988,
+    "three": 252.229,
+    "arkhipov": 254.93,
+    "deal": 257.411,
+    "hotline": 270.965,
+    "red_phone": 276.35,
+    "teleprinter": 279.193,
+    "vietnam": 286.974,
+    "dead_58k": 292.956,
+    "saigon": 298.458,
+    "moon": 308.853,
+    "weapons": 312.756,
+    "warheads": 317.619,
+    "destroyed_too": 324.784,
+    "alarm": 338.254,
+    "petrov": 341.657,
+    "error": 346.941,
+    "sunlight": 352.366,
+    "afghanistan": 361.309,
+    "gorbachev": 368.77,
+    "reagan": 377.432,
+    "schabowski": 390.535,
+    "reporter": 396.797,
+    "immediately": 400.839,
+    "not_meant": 402.979,
+    "rushed": 405.06,
+    "gates": 408.641,
+    "germany_one": 413.305,
+    "resigned": 419.309,
+    "kremlin": 422.091,
+    "gone": 426.514,
+    "stat_years": 429.86,
+    "stat_wall": 433.404,
+    "stat_warheads": 440.691,
+    "stat_never": 444.194,
+    "krikalev": 454.006,
+    "left": 459.289,
+    "landed": 462.271,
+    "space_race": 471.277
+  }
+}

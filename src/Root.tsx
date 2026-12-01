@@ -1,9 +1,11 @@
 import { Composition, Folder, Still } from "remotion";
 import { WW1Video } from "./ww1/WW1Video";
 import { WW2Video } from "./ww2/WW2Video";
+import { ColdWarVideo } from "./cold/ColdWarVideo";
 import { ThumbClock, ThumbMap, ThumbWrongTurn } from "./ww1/Thumbnail";
 import { W2ThumbAtomic, W2ThumbMap, W2ThumbStaged } from "./ww2/Thumbnail";
 import { DayThumbClock, DayThumbHelmet } from "./day/Thumbnail";
+import { CWThumb13, CWThumbMap, CWThumbNo } from "./cold/Thumbnail";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -24,6 +26,14 @@ export const RemotionRoot: React.FC = () => {
         width={1920}
         height={1080}
       />
+      <Composition
+        id="ColdWarExplained"
+        component={ColdWarVideo}
+        durationInFrames={14490}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
       <Folder name="Thumbnails">
         <Still id="ThumbClock" component={ThumbClock} width={1920} height={1080} />
         <Still id="ThumbWrongTurn" component={ThumbWrongTurn} width={1920} height={1080} />
@@ -33,6 +43,9 @@ export const RemotionRoot: React.FC = () => {
         <Still id="W2ThumbMap" component={W2ThumbMap} width={1920} height={1080} />
         <Still id="DayThumbHelmet" component={DayThumbHelmet} width={1920} height={1080} />
         <Still id="DayThumbClock" component={DayThumbClock} width={1920} height={1080} />
+        <Still id="CWThumbNo" component={CWThumbNo} width={1920} height={1080} />
+        <Still id="CWThumb13" component={CWThumb13} width={1920} height={1080} />
+        <Still id="CWThumbMap" component={CWThumbMap} width={1920} height={1080} />
       </Folder>
     </>
   );
