@@ -1,6 +1,6 @@
 {
-  "audioEnd": 427.002,
-  "total": 437.002,
+  "audioEnd": 430.002,
+  "total": 440.002,
   "scenes": [
     {
       "id": 1,
@@ -24,192 +24,192 @@
       "id": 4,
       "start": 8.99,
       "cue": "this is the plot to kill Hitler",
-      "end": 22.683
+      "end": 22.687
     },
     {
       "id": 5,
-      "start": 22.683,
+      "start": 22.687,
       "cue": "But first, the bottles",
-      "end": 52.378
+      "end": 52.344
     },
     {
       "id": 6,
-      "start": 52.378,
+      "start": 52.344,
       "cue": "Days later, another officer",
-      "end": 64.503
+      "end": 64.469
     },
     {
       "id": 7,
-      "start": 64.503,
+      "start": 64.469,
       "cue": "The plotters needed someone",
-      "end": 88.711
+      "end": 89.032
     },
     {
       "id": 8,
-      "start": 88.711,
+      "start": 89.032,
       "cue": "In July 1944, he became",
-      "end": 108.806
+      "end": 109.127
     },
     {
       "id": 9,
-      "start": 108.806,
+      "start": 109.127,
       "cue": "Valkyrie was an official",
-      "end": 127.669
+      "end": 128.187
     },
     {
       "id": 10,
-      "start": 127.669,
+      "start": 128.187,
       "cue": "Time was running out",
-      "end": 150.406
+      "end": 151.202
     },
     {
       "id": 11,
-      "start": 150.406,
+      "start": 151.202,
       "cue": "On the 20th of July, 1944",
-      "end": 174.892
+      "end": 175.955
     },
     {
       "id": 12,
-      "start": 174.892,
+      "start": 175.955,
       "cue": "And here is the first piece of luck",
-      "end": 196.036
+      "end": 197.053
     },
     {
       "id": 13,
-      "start": 196.036,
+      "start": 197.053,
       "cue": "There were twenty-four people",
-      "end": 218.297
+      "end": 219.681
     },
     {
       "id": 14,
-      "start": 218.297,
+      "start": 219.681,
       "cue": "At 12:42, the bomb went off",
-      "end": 234.988
+      "end": 236.372
     },
     {
       "id": 15,
-      "start": 234.988,
+      "start": 236.372,
       "cue": "But Stauffenberg did not know that",
-      "end": 256.286
+      "end": 258.068
     },
     {
       "id": 16,
-      "start": 256.286,
+      "start": 258.068,
       "cue": "Then came the phone call",
-      "end": 280.678
+      "end": 282.652
     },
     {
       "id": 17,
-      "start": 280.678,
+      "start": 282.652,
       "cue": "In one city, the plot actually",
-      "end": 300.537
+      "end": 302.508
     },
     {
       "id": 18,
-      "start": 300.537,
+      "start": 302.508,
       "cue": "By evening, it was over",
-      "end": 329.936
+      "end": 332.602
     },
     {
       "id": 19,
-      "start": 329.936,
+      "start": 332.602,
       "cue": "Hitler took his revenge",
-      "end": 349.356
+      "end": 351.921
     },
     {
       "id": 20,
-      "start": 349.356,
+      "start": 351.921,
       "cue": "And the strangest victim",
-      "end": 376.637
+      "end": 379.202
     },
     {
       "id": 21,
-      "start": 376.637,
+      "start": 379.202,
       "cue": "The plot failed, and the war",
-      "end": 390.17
+      "end": 392.735
     },
     {
       "id": 22,
-      "start": 390.17,
+      "start": 392.735,
       "cue": "But Stauffenberg is not forgotten",
-      "end": 407.876
+      "end": 410.885
     },
     {
       "id": 23,
-      "start": 407.876,
+      "start": 410.885,
       "cue": "But the strangest detail is this",
-      "end": 437.002
+      "end": 440.002
     }
   ],
   "beats": {
     "own_officers": 13.704,
     "few_feet": 16.247,
     "thousands": 19.69,
-    "decided": 28.875,
-    "tresckow": 37.157,
-    "plane": 43.518,
-    "landed": 45.899,
-    "detonator": 48.302,
-    "museum": 56.212,
-    "left_early": 58.395,
-    "toilet": 61.218,
-    "stauffenberg": 67.836,
-    "aristocrat": 70.759,
-    "april43": 73.761,
-    "lost": 79.767,
-    "convinced": 84.651,
-    "briefings": 100.788,
-    "valkyrie_plan": 105.151,
-    "rewrote": 115.958,
-    "arrest": 121.2,
-    "normandy": 131.06,
-    "soviet": 133.661,
-    "message": 137.302,
-    "wolfs_lair": 156.102,
-    "two_packs": 160.867,
-    "pliers": 166.773,
-    "interrupted": 170.356,
-    "one_armed": 171.818,
-    "concrete": 178.725,
-    "wooden": 183.99,
-    "sealed": 187.433,
-    "escape": 193.158,
-    "placed": 199.007,
-    "phone_excuse": 205.229,
-    "moved": 208.81,
-    "support": 215.031,
-    "four_killed": 221.23,
-    "survived": 222.992,
-    "mussolini": 231.662,
-    "flew_back": 242.744,
-    "lost_hours": 247.388,
-    "late": 252.953,
-    "remer": 258.537,
-    "goebbels": 267.042,
-    "hitler_line": 271.284,
-    "obeyed": 275.686,
-    "lines": 277.007,
-    "paris": 284.009,
-    "twelve_hundred": 288.79,
-    "prisoners": 292.211,
-    "let_go": 295.752,
-    "bendlerblock": 307.791,
-    "fromm": 309.192,
-    "midnight": 316.156,
-    "haeften": 323.18,
-    "seven_thousand": 332.367,
-    "court": 339.111,
-    "fromm_shot": 344.094,
-    "rommel": 353.048,
-    "choice": 363.496,
-    "poison": 369.2,
-    "funeral": 373.883,
-    "nine_months": 378.049,
-    "millions": 381.854,
-    "memorial": 395.002,
-    "oath": 399.623,
-    "trousers": 413.19,
-    "bunker": 420.316,
-    "last_days": 425.0
+    "decided": 28.859,
+    "tresckow": 37.141,
+    "plane": 43.463,
+    "landed": 45.87,
+    "detonator": 48.251,
+    "museum": 56.156,
+    "left_early": 58.357,
+    "toilet": 61.179,
+    "stauffenberg": 67.861,
+    "aristocrat": 71.123,
+    "april43": 74.124,
+    "lost": 80.128,
+    "convinced": 84.97,
+    "briefings": 101.109,
+    "valkyrie_plan": 105.472,
+    "rewrote": 116.28,
+    "arrest": 121.523,
+    "normandy": 131.44,
+    "soviet": 134.042,
+    "message": 137.605,
+    "wolfs_lair": 157.196,
+    "two_packs": 161.86,
+    "pliers": 167.805,
+    "interrupted": 171.447,
+    "one_armed": 172.888,
+    "concrete": 179.788,
+    "wooden": 185.053,
+    "sealed": 188.496,
+    "escape": 194.221,
+    "placed": 200.025,
+    "phone_excuse": 206.57,
+    "moved": 210.113,
+    "support": 216.377,
+    "four_killed": 222.635,
+    "survived": 224.378,
+    "mussolini": 233.052,
+    "flew_back": 244.548,
+    "lost_hours": 249.171,
+    "late": 254.735,
+    "remer": 260.3,
+    "goebbels": 268.808,
+    "hitler_line": 273.032,
+    "obeyed": 277.636,
+    "lines": 279.018,
+    "paris": 285.983,
+    "twelve_hundred": 290.765,
+    "prisoners": 294.206,
+    "let_go": 297.747,
+    "bendlerblock": 310.221,
+    "fromm": 311.642,
+    "midnight": 318.284,
+    "haeften": 325.728,
+    "seven_thousand": 335.035,
+    "court": 341.844,
+    "fromm_shot": 346.771,
+    "rommel": 355.613,
+    "choice": 366.061,
+    "poison": 371.765,
+    "funeral": 376.448,
+    "nine_months": 380.614,
+    "millions": 384.419,
+    "memorial": 398.028,
+    "oath": 402.59,
+    "trousers": 416.177,
+    "bunker": 423.32,
+    "last_days": 428.001
   }
 }

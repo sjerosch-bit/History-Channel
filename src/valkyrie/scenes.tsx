@@ -18,7 +18,10 @@ const beat = (sceneId: number, name: BeatName) =>
 
 const WOLFS_LAIR: [number, number] = [21.5, 54.08];
 
-/** Map table seen from above, with the briefcase sliding behind the support. */
+/**
+ * Map table seen from above. Hitler is the red seat; the briefcase starts
+ * near him and is slid behind the far table support.
+ */
 const TableScene: React.FC<{ t: number; placed: number; moved: number; people?: number; leave?: number }> = ({
   t,
   placed,
@@ -26,31 +29,37 @@ const TableScene: React.FC<{ t: number; placed: number; moved: number; people?: 
   people = 24,
   leave,
 }) => {
-  const bx = 980 + ease(t, moved, moved + 1.6, 0, 300);
+  const perRow = Math.ceil(people / 2);
+  const x0 = 470;
+  const step = 1000 / Math.max(1, perRow - 1);
+  const hitlerX = x0 + 4 * step;
+  // ends just past the right-hand table support (x 1152–1248)
+  const bx = ease(t, moved, moved + 1.6, hitlerX - 40, 1290);
   return (
     <g>
-      <V.TableTop x={260} y={120} s={14} />
+      <V.TableTop x={360} y={-40} s={12} />
       {Array.from({ length: people }).map((_, i) => {
-        const top = i < people / 2;
-        const k = top ? i : i - people / 2;
-        const x = 360 + k * 108;
-        const y = top ? 380 : 1000;
-        const isS = leave !== undefined && i === 5;
+        const top = i < perRow;
+        const k = top ? i : i - perRow;
+        const x = x0 + k * step;
+        const y = top ? 220 : 900;
+        const isHitler = top && k === 4;
+        const isS = leave !== undefined && !top && k === 3;
         const gone = isS ? lin(t, leave, leave + 0.8) : 0;
         return (
           <circle
             key={i}
             cx={x}
-            cy={y - gone * 260}
+            cy={y + gone * 200}
             r={26}
-            fill={i === 3 ? C.red : "rgba(242,242,242,0.15)"}
-            stroke={i === 3 ? C.red : C.white}
+            fill={isHitler ? C.red : "rgba(242,242,242,0.15)"}
+            stroke={isHitler ? C.red : C.white}
             opacity={1 - gone}
           />
         );
       })}
       <g opacity={lin(t, placed, placed + 0.5)}>
-        <V.Briefcase x={bx} y={560} s={1.4} color={C.red} />
+        <V.Briefcase x={bx} y={500} s={1.2} color={C.red} />
       </g>
     </g>
   );
@@ -77,7 +86,7 @@ export const V02Briefcase: React.FC = () => {
   return (
     <SceneFrame>
       <Stage>
-        <TableScene t={t} placed={0} moved={1.2} people={14} />
+        <TableScene t={t} placed={0} moved={1.2} />
       </Stage>
     </SceneFrame>
   );
@@ -348,7 +357,7 @@ export const V12Hut: React.FC = () => {
         </g>
         <g opacity={lin(t, wd, wd + 0.5)}>
           <V.Hut x={1100} y={240} s={6} />
-          <circle cx={1500} cy={140} r={60} stroke={C.yellow} />
+          <circle cx={1640} cy={330} r={50} stroke={C.yellow} />
         </g>
         <g opacity={lin(t, es, es + 0.5)} stroke={C.red} strokeWidth={8}>
           {[0, 1, 2, 3].map((i) => (
@@ -389,7 +398,7 @@ export const V14Explosion: React.FC = () => {
   return (
     <SceneFrame>
       <Stage>
-        <g opacity={lin(t, mu - 0.4, mu, 1, 0)}>
+        <g opacity={lin(t, mu - 0.4, mu, 1, 0.15)}>
           <V.Hut x={560} y={200} s={8} opacity={lin(t, 0.3, 0.8, 1, 0.35)} />
           <Flash x={960} y={600} at={0.35} t={t} s={5} />
           <g opacity={lin(t, fk, fk + 0.5)}>
@@ -399,7 +408,6 @@ export const V14Explosion: React.FC = () => {
           </g>
         </g>
         <g opacity={lin(t, mu, mu + 0.5)}>
-          <V.Hut x={300} y={300} s={5} opacity={0.5} />
           <I.Person x={1100} y={420} s={2.6} />
           <I.Person x={1360} y={420} s={2.6} />
         </g>
