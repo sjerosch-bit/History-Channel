@@ -5,11 +5,14 @@ Usage:
       [--voice bm_fable] [--speed 0.77] [--pause 0.7]
 
 Reads the script paragraph by paragraph, joins them with a short pause,
+applies spoken spellings from an optional pronounce.json next to the script
+(e.g. {"Stauffenberg": "Shtowfenberg"}; the script and captions keep the real spelling),
 normalises loudness for YouTube (-16 LUFS) and writes a 192 kbps mono MP3.
 Model files live in models/kokoro/ (see CLAUDE.md).
 """
 
 import argparse
+import json
 import re
 import subprocess
 import tempfile
@@ -58,6 +61,11 @@ def main() -> None:
     p.add_argument("--speed", type=float, default=0.77)
     p.add_argument("--pause", type=float, default=0.7, help="seconds of silence between paragraphs")
     p.add_argument("--lang", default="en-gb")
+    p.add_argument(
+        "--pronounce",
+        default=None,
+        help="JSON file of word -> spoken spelling (default: pronounce.json next to the script, if present)",
+    )
     args = p.parse_args()
 
     kokoro = Kokoro(
@@ -65,11 +73,20 @@ def main() -> None:
         str(ROOT / "models/kokoro/voices-v1.0.bin"),
     )
     paragraphs = [x.strip() for x in Path(args.script).read_text().split("\n\n") if x.strip()]
+    pron_path = Path(args.pronounce) if args.pronounce else Path(args.script).with_name("pronounce.json")
+    pron: dict[str, str] = json.loads(pron_path.read_text()) if pron_path.exists() else {}
+    if pron:
+        print(f"Pronunciations from {pron_path}: {', '.join(pron)}")
+
+    def respell(text: str) -> str:
+        for word, spoken in pron.items():
+            text = re.sub(rf"\b{re.escape(word)}\b", spoken, text)
+        return text
 
     chunks: list[np.ndarray] = []
     sr = 24000
     for i, para in enumerate(paragraphs, 1):
-        audio, sr = kokoro.create(say_years(para), voice=args.voice, speed=args.speed, lang=args.lang)
+        audio, sr = kokoro.create(respell(say_years(para)), voice=args.voice, speed=args.speed, lang=args.lang)
         chunks.append(audio)
         if i < len(paragraphs):
             chunks.append(np.zeros(int(sr * args.pause), dtype=audio.dtype))
