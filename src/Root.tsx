@@ -3,6 +3,7 @@ import { WW1Video } from "./ww1/WW1Video";
 import { WW2Video } from "./ww2/WW2Video";
 import { ColdWarVideo } from "./cold/ColdWarVideo";
 import { ValkyrieVideo } from "./valkyrie/ValkyrieVideo";
+import { StalingradVideo } from "./stalingrad/StalingradVideo";
 import { VKThumbClassic, VKThumbClock, VKThumbClose } from "./valkyrie/Thumbnail";
 import { ThumbClock, ThumbMap, ThumbWrongTurn } from "./ww1/Thumbnail";
 import { W2ThumbAtomic, W2ThumbMap, W2ThumbStaged } from "./ww2/Thumbnail";
@@ -40,6 +41,14 @@ export const RemotionRoot: React.FC = () => {
         id="PlotToKillHitler"
         component={ValkyrieVideo}
         durationInFrames={13201}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
+      <Composition
+        id="StalingradExplained"
+        component={StalingradVideo}
+        durationInFrames={12101}
         fps={30}
         width={1920}
         height={1080}

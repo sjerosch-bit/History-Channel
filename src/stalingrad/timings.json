@@ -1,0 +1,191 @@
+{
+  "audioEnd": 393.34,
+  "total": 403.34,
+  "scenes": [
+    {
+      "id": 1,
+      "start": 0.0,
+      "cue": "From a city named after",
+      "end": 2.262
+    },
+    {
+      "id": 2,
+      "start": 2.262,
+      "cue": "to an apartment building",
+      "end": 6.124
+    },
+    {
+      "id": 3,
+      "start": 6.124,
+      "cue": "to a general promoted",
+      "end": 9.426
+    },
+    {
+      "id": 4,
+      "start": 9.426,
+      "cue": "this is the Battle of Stalingrad",
+      "end": 24.334
+    },
+    {
+      "id": 5,
+      "start": 24.334,
+      "cue": "But first, the strange part",
+      "end": 51.239
+    },
+    {
+      "id": 6,
+      "start": 51.239,
+      "cue": "But the city carried",
+      "end": 71.347
+    },
+    {
+      "id": 7,
+      "start": 71.347,
+      "cue": "On the 23rd of August",
+      "end": 109.1
+    },
+    {
+      "id": 8,
+      "start": 109.1,
+      "cue": "The rubble turned out",
+      "end": 126.333
+    },
+    {
+      "id": 9,
+      "start": 126.333,
+      "cue": "The Soviet commander",
+      "end": 145.563
+    },
+    {
+      "id": 10,
+      "start": 145.563,
+      "cue": "It was also a war of snipers",
+      "end": 169.775
+    },
+    {
+      "id": 11,
+      "start": 169.775,
+      "cue": "And here is how stubborn",
+      "end": 195.163
+    },
+    {
+      "id": 12,
+      "start": 195.163,
+      "cue": "By November, the Germans",
+      "end": 212.162
+    },
+    {
+      "id": 13,
+      "start": 212.162,
+      "cue": "Then the trap closed",
+      "end": 240.61
+    },
+    {
+      "id": 14,
+      "start": 240.61,
+      "cue": "The obvious move",
+      "end": 264.47
+    },
+    {
+      "id": 15,
+      "start": 264.47,
+      "cue": "Inside the pocket",
+      "end": 279.423
+    },
+    {
+      "id": 16,
+      "start": 279.423,
+      "cue": "And then came the strangest order",
+      "end": 305.282
+    },
+    {
+      "id": 17,
+      "start": 305.282,
+      "cue": "About ninety-one thousand",
+      "end": 321.144
+    },
+    {
+      "id": 18,
+      "start": 321.144,
+      "cue": "Across the whole battle",
+      "end": 342.609
+    },
+    {
+      "id": 19,
+      "start": 342.609,
+      "cue": "From then on, the Soviet army",
+      "end": 350.442
+    },
+    {
+      "id": 20,
+      "start": 350.442,
+      "cue": "Today the city is called",
+      "end": 369.029
+    },
+    {
+      "id": 21,
+      "start": 369.029,
+      "cue": "But the strangest detail is this",
+      "end": 403.34
+    }
+  ],
+  "beats": {
+    "five_months": 14.378,
+    "street": 16.819,
+    "stopped_winning": 21.301,
+    "oil": 37.39,
+    "fuel": 41.412,
+    "flank": 48.395,
+    "pride": 54.89,
+    "stalin": 57.392,
+    "not_one_step": 63.954,
+    "rubble": 80.668,
+    "tanks_volga": 87.115,
+    "women": 95.404,
+    "paulus": 104.691,
+    "useless": 113.053,
+    "ruins": 117.335,
+    "rat_war": 124.36,
+    "chuikov": 128.844,
+    "close": 133.187,
+    "bomb_own": 141.711,
+    "zaitsev": 151.696,
+    "two_hundred": 154.677,
+    "fear": 163.761,
+    "building": 175.148,
+    "pavlov": 179.951,
+    "mines": 184.754,
+    "two_months": 190.058,
+    "pavlov_house": 191.659,
+    "almost_all": 196.474,
+    "pinned": 200.299,
+    "boats": 206.247,
+    "uranus": 218.935,
+    "romanian": 223.697,
+    "met": 229.259,
+    "surrounded": 234.162,
+    "refused": 243.321,
+    "goring": 246.623,
+    "never_close": 251.646,
+    "relief": 256.889,
+    "freezing": 268.426,
+    "horses": 274.837,
+    "promoted": 286.014,
+    "never_surrendered": 289.215,
+    "message": 292.376,
+    "surrendered": 296.516,
+    "last_troops": 299.097,
+    "prisoners": 305.532,
+    "five_thousand": 313.643,
+    "two_million": 328.016,
+    "mourning": 334.977,
+    "berlin": 347.581,
+    "volgograd": 350.692,
+    "statue": 357.579,
+    "tallest": 365.708,
+    "prisoner": 372.925,
+    "nuremberg": 377.834,
+    "second_front": 387.55,
+    "dday": 391.637
+  }
+}

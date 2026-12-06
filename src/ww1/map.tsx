@@ -60,6 +60,11 @@ export const VIEWS = {
   caribbean: [[-92, 18], [-72, 31.5]] as [[number, number], [number, number]],
   asia: [[60, 5], [145, 55]] as [[number, number], [number, number]],
   eurasia: [[-12, 20], [100, 66]] as [[number, number], [number, number]],
+  caseBlue: [[22, 38], [54, 56]] as [[number, number], [number, number]],
+  volga: [[40.5, 46.8], [47.5, 50.6]] as [[number, number], [number, number]],
+  normandy: [[-2.2, 48.75], [0.9, 49.85]] as [[number, number], [number, number]],
+  channelWide: [[-6, 48.2], [4, 52.2]] as [[number, number], [number, number]],
+  france: [[-5.5, 42], [8.6, 51.3]] as [[number, number], [number, number]],
 };
 
 export const useProjection = (
@@ -189,6 +194,27 @@ export const PLACES = {
   seoul: [126.98, 37.57],
   saigon: [106.66, 10.76],
   kabul: [69.17, 34.53],
+  maykop: [40.1, 44.6],
+  grozny: [45.7, 43.3],
+  kalach: [43.5, 48.7],
+  calais: [1.86, 50.95],
+  slapton: [-3.64, 50.29],
+  utah: [-1.2, 49.42],
+  omaha: [-0.87, 49.37],
+  gold: [-0.55, 49.34],
+  juno: [-0.43, 49.33],
+  sword: [-0.3, 49.3],
+  pegasus: [-0.27, 49.24],
+  caen: [-0.37, 49.18],
+  steMereEglise: [-1.32, 49.41],
+  stLo: [-1.09, 49.12],
+  falaise: [-0.2, 48.9],
+  provence: [6.6, 43.3],
+  marseille: [5.37, 43.3],
+  toulon: [5.93, 43.12],
+  oradour: [1.03, 45.93],
+  stNazaire: [-2.21, 47.27],
+  lorient: [-3.37, 47.75],
 } as const;
 
 /** The Western Front line, Belgian coast to the Swiss border (approximate). */
