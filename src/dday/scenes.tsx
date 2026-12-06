@@ -410,7 +410,7 @@ export const D15Nightfall: React.FC = () => {
               <g>
                 {BEACHES.map(([, p], i) => {
                   const [x, y] = xy(proj, p);
-                  return <ellipse key={i} cx={x} cy={y + 60} rx={110} ry={70} fill="rgba(242,242,242,0.2)" />;
+                  return <ellipse key={i} cx={x} cy={y + 40} rx={55} ry={32} fill="rgba(242,242,242,0.25)" />;
                 })}
                 <g opacity={lin(t, ca, ca + 0.5)}>
                   <Pin x={cx} y={cy} t={t} r={12} />
@@ -488,7 +488,7 @@ export const D18Cemetery: React.FC = () => {
           <I.Grave key={i} x={80 + (i % 16) * 112} y={400 + Math.floor(i / 16) * 180} s={0.8} opacity={lin(t, 0.2 + i * 0.04, 0.5 + i * 0.04)} />
         ))}
         <g opacity={lin(t, re, re + 0.6)}>
-          <J.Candle x={900} y={140} s={1.6} color={C.yellow} />
+          <J.Candle x={910} y={860} s={1.2} color={C.yellow} />
         </g>
       </Stage>
       <Caption text="*9,000+* American graves" at={0.3} out={re - 0.3} size={96} top={60} />

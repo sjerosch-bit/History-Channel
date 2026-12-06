@@ -5,6 +5,7 @@ import { ColdWarVideo } from "./cold/ColdWarVideo";
 import { ValkyrieVideo } from "./valkyrie/ValkyrieVideo";
 import { StalingradVideo } from "./stalingrad/StalingradVideo";
 import { FranceVideo } from "./france/FranceVideo";
+import { DDayVideo } from "./dday/DDayVideo";
 import { DDThumbClassic, DDThumbFailed, FRThumbClassic, FRThumbOrder, SGThumbClassic, SGThumbRat } from "./series/thumbs";
 import { VKThumbClassic, VKThumbClock, VKThumbClose } from "./valkyrie/Thumbnail";
 import { ThumbClock, ThumbMap, ThumbWrongTurn } from "./ww1/Thumbnail";
@@ -59,6 +60,14 @@ export const RemotionRoot: React.FC = () => {
         id="LiberationOfFrance"
         component={FranceVideo}
         durationInFrames={11743}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
+      <Composition
+        id="DDayExplained"
+        component={DDayVideo}
+        durationInFrames={11674}
         fps={30}
         width={1920}
         height={1080}

@@ -1,0 +1,186 @@
+{
+  "audioEnd": 379.122,
+  "total": 389.122,
+  "scenes": [
+    {
+      "id": 1,
+      "start": 0.0,
+      "cue": "From an army made of rubber",
+      "end": 1.563
+    },
+    {
+      "id": 2,
+      "start": 1.563,
+      "cue": "to a general who went home",
+      "end": 5.026
+    },
+    {
+      "id": 3,
+      "start": 5.026,
+      "cue": "to a letter written",
+      "end": 7.909
+    },
+    {
+      "id": 4,
+      "start": 7.909,
+      "cue": "this is D-Day",
+      "end": 21.62
+    },
+    {
+      "id": 5,
+      "start": 21.62,
+      "cue": "But first, the rubber army",
+      "end": 62.073
+    },
+    {
+      "id": 6,
+      "start": 62.073,
+      "cue": "The preparations were not just",
+      "end": 86.673
+    },
+    {
+      "id": 7,
+      "start": 86.673,
+      "cue": "The real target was Normandy",
+      "end": 119.152
+    },
+    {
+      "id": 8,
+      "start": 119.152,
+      "cue": "Waiting for them was",
+      "end": 137.251
+    },
+    {
+      "id": 9,
+      "start": 137.251,
+      "cue": "The invasion was set",
+      "end": 154.034
+    },
+    {
+      "id": 10,
+      "start": 154.034,
+      "cue": "And here is the luck",
+      "end": 172.3
+    },
+    {
+      "id": 11,
+      "start": 172.3,
+      "cue": "The invasion began in the dark",
+      "end": 211.291
+    },
+    {
+      "id": 12,
+      "start": 211.291,
+      "cue": "At dawn, nearly seven thousand",
+      "end": 225.533
+    },
+    {
+      "id": 13,
+      "start": 225.533,
+      "cue": "On Utah Beach",
+      "end": 264.714
+    },
+    {
+      "id": 14,
+      "start": 264.714,
+      "cue": "On the German side",
+      "end": 279.622
+    },
+    {
+      "id": 15,
+      "start": 279.622,
+      "cue": "By nightfall",
+      "end": 298.897
+    },
+    {
+      "id": 16,
+      "start": 298.897,
+      "cue": "To keep the army supplied",
+      "end": 318.472
+    },
+    {
+      "id": 17,
+      "start": 318.472,
+      "cue": "And it could easily",
+      "end": 340.153
+    },
+    {
+      "id": 18,
+      "start": 340.153,
+      "cue": "Today, more than nine thousand",
+      "end": 361.572
+    },
+    {
+      "id": 19,
+      "start": 361.572,
+      "cue": "But the strangest detail is this",
+      "end": 389.122
+    }
+  ],
+  "beats": {
+    "largest": 12.083,
+    "forecast": 16.508,
+    "paris_road": 18.69,
+    "where": 29.059,
+    "calais": 30.901,
+    "fake_army": 37.854,
+    "patton": 48.864,
+    "garbo": 51.366,
+    "stayed": 57.851,
+    "tiger": 69.947,
+    "torpedo": 72.028,
+    "seven_hundred": 76.63,
+    "secret": 81.093,
+    "overlord": 91.466,
+    "eisenhower": 95.648,
+    "five_beaches": 97.449,
+    "utah_omaha": 101.231,
+    "gold_sword": 103.393,
+    "juno": 105.174,
+    "funnies": 110.017,
+    "wall": 120.502,
+    "rommel": 126.866,
+    "first_day": 133.53,
+    "set": 138.542,
+    "weather_turned": 140.504,
+    "stagg": 144.989,
+    "go": 151.416,
+    "no_stations": 156.107,
+    "impossible": 162.916,
+    "drove_home": 165.48,
+    "birthday": 3.575,
+    "gliders": 176.754,
+    "pegasus": 183.521,
+    "paratroopers": 186.324,
+    "dummies": 196.374,
+    "steeple": 204.258,
+    "ships": 212.181,
+    "aircraft": 216.984,
+    "h_hour": 219.885,
+    "utah": 225.783,
+    "juno_inland": 229.404,
+    "omaha": 236.087,
+    "missed": 239.308,
+    "sank": 242.349,
+    "might_fail": 250.394,
+    "bluffs": 253.217,
+    "omaha_casualties": 259.924,
+    "asleep": 268.088,
+    "reserves": 272.074,
+    "lost_hours": 276.76,
+    "landed": 281.254,
+    "killed": 285.98,
+    "caen": 291.126,
+    "mulberry": 303.772,
+    "eight_hundred": 313.862,
+    "note": 322.987,
+    "blame": 331.597,
+    "never_needed": 333.599,
+    "dated_wrong": 335.061,
+    "nine_thousand": 341.064,
+    "remember": 354.535,
+    "survived": 365.686,
+    "dummy_chute": 368.349,
+    "liberation": 376.839
+  }
+}
