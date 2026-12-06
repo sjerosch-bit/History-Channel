@@ -1,0 +1,191 @@
+{
+  "audioEnd": 381.419,
+  "total": 391.419,
+  "scenes": [
+    {
+      "id": 1,
+      "start": 0.0,
+      "cue": "From hedges so thick",
+      "end": 3.664
+    },
+    {
+      "id": 2,
+      "start": 3.664,
+      "cue": "to an order to destroy Paris",
+      "end": 7.186
+    },
+    {
+      "id": 3,
+      "start": 7.186,
+      "cue": "to a German garrison",
+      "end": 12.369
+    },
+    {
+      "id": 4,
+      "start": 12.369,
+      "cue": "this is the liberation of France",
+      "end": 28.202
+    },
+    {
+      "id": 5,
+      "start": 28.202,
+      "cue": "But first, the hedges",
+      "end": 54.057
+    },
+    {
+      "id": 6,
+      "start": 54.057,
+      "cue": "The French civilians of Normandy",
+      "end": 70.068
+    },
+    {
+      "id": 7,
+      "start": 70.068,
+      "cue": "The answer came from",
+      "end": 89.335
+    },
+    {
+      "id": 8,
+      "start": 89.335,
+      "cue": "In July, the Americans broke",
+      "end": 110.477
+    },
+    {
+      "id": 9,
+      "start": 110.477,
+      "cue": "General George Patton",
+      "end": 146.312
+    },
+    {
+      "id": 10,
+      "start": 146.312,
+      "cue": "Meanwhile, a second invasion",
+      "end": 169.68
+    },
+    {
+      "id": 11,
+      "start": 169.68,
+      "cue": "All across France, the Resistance",
+      "end": 187.117
+    },
+    {
+      "id": 12,
+      "start": 187.117,
+      "cue": "The Germans answered with terror",
+      "end": 210.413
+    },
+    {
+      "id": 13,
+      "start": 210.413,
+      "cue": "And here is the surprise",
+      "end": 227.85
+    },
+    {
+      "id": 14,
+      "start": 227.85,
+      "cue": "Paris did not wait",
+      "end": 257.478
+    },
+    {
+      "id": 15,
+      "start": 257.478,
+      "cue": "On the evening of the 24th",
+      "end": 283.118
+    },
+    {
+      "id": 16,
+      "start": 283.118,
+      "cue": "But the city had been in danger",
+      "end": 307.748
+    },
+    {
+      "id": 17,
+      "start": 307.748,
+      "cue": "That same day, de Gaulle",
+      "end": 324.215
+    },
+    {
+      "id": 18,
+      "start": 324.215,
+      "cue": "Liberation had a darker side",
+      "end": 341.182
+    },
+    {
+      "id": 19,
+      "start": 341.182,
+      "cue": "By the autumn",
+      "end": 366.173
+    },
+    {
+      "id": 20,
+      "start": 366.173,
+      "cue": "But the strangest detail is this",
+      "end": 391.419
+    }
+  ],
+  "beats": {
+    "normandy": 17.142,
+    "eleven_weeks": 19.784,
+    "won_by": 22.246,
+    "stuck": 34.017,
+    "maze": 38.101,
+    "bocage": 44.847,
+    "fortress": 47.77,
+    "caen_destroyed": 58.53,
+    "twenty_thousand": 64.916,
+    "culin": 73.261,
+    "prongs": 74.803,
+    "punch": 82.331,
+    "hundreds": 86.055,
+    "bombing": 93.889,
+    "cobra": 97.873,
+    "fell_short": 99.534,
+    "cracked": 104.979,
+    "real_one": 115.014,
+    "raced": 116.937,
+    "counterattack": 124.915,
+    "falaise": 131.517,
+    "planes": 133.638,
+    "eisenhower_visit": 138.1,
+    "provence": 156.446,
+    "french_soldiers": 157.907,
+    "ports": 166.09,
+    "sabotage": 174.656,
+    "openly": 181.504,
+    "oradour": 194.213,
+    "killed_643": 199.677,
+    "burned": 202.98,
+    "ruins_memorial": 206.162,
+    "bypass": 212.945,
+    "street_fighting": 217.39,
+    "feeding": 219.432,
+    "around": 225.298,
+    "uprising": 231.382,
+    "police": 233.904,
+    "barricades": 236.625,
+    "de_gaulle": 244.27,
+    "leclerc": 253.816,
+    "tanks_city_hall": 260.25,
+    "spanish": 263.493,
+    "names": 271.761,
+    "bells": 277.846,
+    "field_ruins": 289.472,
+    "explosives": 291.674,
+    "choltitz": 297.538,
+    "debated": 301.441,
+    "surrendered": 304.023,
+    "speech": 311.182,
+    "liberated": 315.807,
+    "champs": 318.49,
+    "darker": 324.465,
+    "shaved": 337.902,
+    "free": 342.352,
+    "not_all": 344.233,
+    "ports_held": 347.455,
+    "saint_nazaire": 355.638,
+    "after_end": 361.861,
+    "christmas": 370.387,
+    "struck_back": 376.174,
+    "bulge": 378.877
+  }
+}

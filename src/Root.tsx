@@ -4,6 +4,8 @@ import { WW2Video } from "./ww2/WW2Video";
 import { ColdWarVideo } from "./cold/ColdWarVideo";
 import { ValkyrieVideo } from "./valkyrie/ValkyrieVideo";
 import { StalingradVideo } from "./stalingrad/StalingradVideo";
+import { FranceVideo } from "./france/FranceVideo";
+import { DDThumbClassic, DDThumbFailed, FRThumbClassic, FRThumbOrder, SGThumbClassic, SGThumbRat } from "./series/thumbs";
 import { VKThumbClassic, VKThumbClock, VKThumbClose } from "./valkyrie/Thumbnail";
 import { ThumbClock, ThumbMap, ThumbWrongTurn } from "./ww1/Thumbnail";
 import { W2ThumbAtomic, W2ThumbMap, W2ThumbStaged } from "./ww2/Thumbnail";
@@ -53,6 +55,14 @@ export const RemotionRoot: React.FC = () => {
         width={1920}
         height={1080}
       />
+      <Composition
+        id="LiberationOfFrance"
+        component={FranceVideo}
+        durationInFrames={11743}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
       <Folder name="Thumbnails">
         <Still id="ThumbClock" component={ThumbClock} width={1920} height={1080} />
         <Still id="ThumbWrongTurn" component={ThumbWrongTurn} width={1920} height={1080} />
@@ -68,6 +78,12 @@ export const RemotionRoot: React.FC = () => {
         <Still id="VKThumbClose" component={VKThumbClose} width={1920} height={1080} />
         <Still id="VKThumbClock" component={VKThumbClock} width={1920} height={1080} />
         <Still id="VKThumbClassic" component={VKThumbClassic} width={1920} height={1080} />
+        <Still id="SGThumbRat" component={SGThumbRat} width={1920} height={1080} />
+        <Still id="SGThumbClassic" component={SGThumbClassic} width={1920} height={1080} />
+        <Still id="DDThumbFailed" component={DDThumbFailed} width={1920} height={1080} />
+        <Still id="DDThumbClassic" component={DDThumbClassic} width={1920} height={1080} />
+        <Still id="FRThumbOrder" component={FRThumbOrder} width={1920} height={1080} />
+        <Still id="FRThumbClassic" component={FRThumbClassic} width={1920} height={1080} />
       </Folder>
     </>
   );

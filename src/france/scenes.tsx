@@ -48,7 +48,6 @@ export const F01Hedges: React.FC = () => {
 };
 
 export const F02Order: React.FC = () => {
-  const t = useT();
   return (
     <SceneFrame>
       <Stage>
@@ -110,6 +109,7 @@ export const F05Bocage: React.FC = () => {
     <SceneFrame>
       <Stage>
         <Bocage />
+        <rect x={0} y={0} width={1920} height={230} fill="rgba(0,0,0,0.92)" stroke="none" />
         <g opacity={lin(t, fo, fo + 0.5)}>
           {Array.from({ length: 6 }).map((_, i) => (
             <circle key={i} cx={260 + (i % 3) * 600} cy={250 + Math.floor(i / 3) * 460} r={12} fill={C.red} stroke="none" opacity={Math.sin(t * 5 + i) > 0 ? 1 : 0.3} />
