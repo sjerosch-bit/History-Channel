@@ -124,6 +124,62 @@ export const migrations: Migration[] = [
       `CREATE INDEX IF NOT EXISTS api_usage_month_idx ON api_usage (month)`,
     ],
   },
+  {
+    version: 4,
+    name: "lernwerkzeuge",
+    statements: [
+      // Lernzettel: Zusammenfassung eines Themas oder Dokuments, mit Belegen (Format wie Antworten).
+      `CREATE TABLE IF NOT EXISTS summaries (
+        id TEXT PRIMARY KEY,
+        subject_id TEXT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+        topic_id TEXT REFERENCES topics(id) ON DELETE SET NULL,
+        document_id TEXT REFERENCES documents(id) ON DELETE SET NULL,
+        title TEXT NOT NULL,
+        answer_json TEXT NOT NULL,
+        model TEXT NOT NULL,
+        cost_usd REAL NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      )`,
+      // Karteikarten mit Lernkartei (Fächer 1–5).
+      `CREATE TABLE IF NOT EXISTS flashcards (
+        id TEXT PRIMARY KEY,
+        subject_id TEXT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+        topic_id TEXT REFERENCES topics(id) ON DELETE SET NULL,
+        front TEXT NOT NULL,
+        back TEXT NOT NULL,
+        source_json TEXT,
+        general INTEGER NOT NULL DEFAULT 0,
+        origin TEXT NOT NULL DEFAULT 'manual',
+        box INTEGER NOT NULL DEFAULT 1,
+        due_on TEXT NOT NULL,
+        reviews INTEGER NOT NULL DEFAULT 0,
+        lapses INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+      `CREATE INDEX IF NOT EXISTS flashcards_due_idx ON flashcards (subject_id, due_on)`,
+      // Abfragen (Multiple Choice) und Ergebnisse.
+      `CREATE TABLE IF NOT EXISTS quizzes (
+        id TEXT PRIMARY KEY,
+        subject_id TEXT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+        topic_id TEXT REFERENCES topics(id) ON DELETE SET NULL,
+        document_id TEXT REFERENCES documents(id) ON DELETE SET NULL,
+        title TEXT NOT NULL,
+        questions_json TEXT NOT NULL,
+        model TEXT NOT NULL,
+        cost_usd REAL NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      )`,
+      `CREATE TABLE IF NOT EXISTS quiz_attempts (
+        id TEXT PRIMARY KEY,
+        quiz_id TEXT NOT NULL REFERENCES quizzes(id) ON DELETE CASCADE,
+        answers_json TEXT NOT NULL,
+        score INTEGER NOT NULL,
+        total INTEGER NOT NULL,
+        created_at TEXT NOT NULL
+      )`,
+    ],
+  },
 ];
 
 export async function migrate(db: Client): Promise<number[]> {

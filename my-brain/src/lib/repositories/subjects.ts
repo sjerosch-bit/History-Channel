@@ -127,6 +127,11 @@ export async function deleteSubject(db: Client, id: string): Promise<void> {
     [
       { sql: "DELETE FROM page_index WHERE document_id IN (SELECT id FROM documents WHERE subject_id = ?)", args: [id] },
       { sql: "DELETE FROM document_pages WHERE document_id IN (SELECT id FROM documents WHERE subject_id = ?)", args: [id] },
+      { sql: "DELETE FROM quiz_attempts WHERE quiz_id IN (SELECT id FROM quizzes WHERE subject_id = ?)", args: [id] },
+      { sql: "DELETE FROM quizzes WHERE subject_id = ?", args: [id] },
+      { sql: "DELETE FROM flashcards WHERE subject_id = ?", args: [id] },
+      { sql: "DELETE FROM summaries WHERE subject_id = ?", args: [id] },
+      { sql: "UPDATE conversations SET subject_id = NULL WHERE subject_id = ?", args: [id] },
       { sql: "DELETE FROM documents WHERE subject_id = ?", args: [id] },
       { sql: "DELETE FROM topics WHERE subject_id = ?", args: [id] },
       { sql: "DELETE FROM subjects WHERE id = ?", args: [id] },

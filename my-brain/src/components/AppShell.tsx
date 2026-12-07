@@ -14,6 +14,7 @@ const NAV = [
   { href: "/", label: "Dashboard", icon: "home" },
   { href: "/faecher", label: "Fächer", icon: "grid" },
   { href: "/fragen", label: "Fragen", icon: "sparkles" },
+  { href: "/lernen", label: "Lernen", icon: "book" },
   { href: "/unterlagen", label: "Unterlagen", icon: "folder" },
   { href: "/einstellungen", label: "Einstellungen", icon: "settings" },
 ];

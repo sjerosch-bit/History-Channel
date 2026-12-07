@@ -55,3 +55,30 @@ export async function monthSpend(db: Client, month = monthKey()): Promise<MonthS
   const answers = await db.execute({ sql: "SELECT COUNT(*) AS n FROM api_usage WHERE month = ? AND purpose = 'answer'", args: [month] });
   return { month, budget, spent, remaining: Math.max(0, budget - spent), requests: num(answers.rows[0], "n"), byModel };
 }
+
+/** Meldung, falls das Restbudget für diese Anfrage (ungünstigster Fall) nicht reicht – sonst null. */
+export function budgetProblem(spend: MonthSpend, worstUsd: number, label: string): string | null {
+  const fmt = (v: number) => `${v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
+  if (spend.remaining <= 0.001) {
+    return `Monatslimit erreicht: ${fmt(spend.spent)} von ${fmt(spend.budget)} verbraucht. Du kannst das Limit in den Einstellungen ändern.`;
+  }
+  if (worstUsd > spend.remaining) {
+    return `Das Restbudget dieses Monats (${fmt(spend.remaining)}) reicht für ${label} im ungünstigsten Fall (bis ${fmt(worstUsd)}) nicht aus. Wähle ein günstigeres Modell oder erhöhe das Limit in den Einstellungen.`;
+  }
+  return null;
+}
+
+/** Vorauswahl der Modellwahl ("auto" oder ein festes Modell), in den Einstellungen änderbar. */
+const DEFAULT_MODEL_KEY = "ai_default_model";
+export type DefaultModel = "auto" | "haiku" | "sonnet" | "opus";
+export async function getDefaultModel(db: Client): Promise<DefaultModel> {
+  const r = await db.execute({ sql: "SELECT value FROM settings WHERE key = ?", args: [DEFAULT_MODEL_KEY] });
+  const v = r.rows[0] ? String(r.rows[0].value) : "auto";
+  return (["auto", "haiku", "sonnet", "opus"] as const).includes(v as DefaultModel) ? (v as DefaultModel) : "auto";
+}
+export async function setDefaultModel(db: Client, v: DefaultModel): Promise<void> {
+  await db.execute({
+    sql: "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+    args: [DEFAULT_MODEL_KEY, v],
+  });
+}

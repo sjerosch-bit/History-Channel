@@ -50,6 +50,9 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
         <div className="subject-hero__actions">
           <a href={fileUrl} target="_blank" rel="noopener" className="btn btn--ghost"><Icon name="external" size={18} />Öffnen</a>
           <a href={`${fileUrl}?download=1`} className="btn btn--ghost"><Icon name="download" size={18} />Herunterladen</a>
+          {doc.textStatus === "extracted" && (
+            <Link href={`/lernen/${doc.subjectId}?grundlage=d:${doc.id}`} className="btn btn--ghost"><Icon name="book" size={18} />Daraus lernen</Link>
+          )}
         </div>
       </header>
 

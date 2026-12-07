@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChatComposer } from "@/components/ChatComposer";
 import { Icon } from "@/components/Icon";
 import { aiConfigured } from "@/lib/ai/client";
-import { monthSpend } from "@/lib/ai/budget";
+import { getDefaultModel, monthSpend } from "@/lib/ai/budget";
 import { formatUsd } from "@/lib/ai/models";
 import { getDb } from "@/lib/db/client";
 import { listConversations } from "@/lib/repositories/conversations";
@@ -14,7 +14,7 @@ export const metadata = { title: "Fragen" };
 export default async function AskPage({ searchParams }: { searchParams: Promise<{ fach?: string }> }) {
   const { fach = "" } = await searchParams;
   const db = await getDb();
-  const [subjects, conversations, spend] = await Promise.all([listSubjects(db), listConversations(db), monthSpend(db)]);
+  const [subjects, conversations, spend, defaultModel] = await Promise.all([listSubjects(db), listConversations(db), monthSpend(db), getDefaultModel(db)]);
   const active = subjects.filter((s) => !s.archived);
   const ready = aiConfigured();
   const exhausted = spend.remaining <= 0.001;
@@ -36,7 +36,7 @@ export default async function AskPage({ searchParams }: { searchParams: Promise<
           Monatslimit erreicht ({formatUsd(spend.spent)} von {formatUsd(spend.budget)}). Neue Fragen sind erst im nächsten Monat möglich – oder du erhöhst das Limit in den <Link href="/einstellungen#kosten" className="link">Einstellungen</Link>.
         </p>
       ) : (
-        <ChatComposer subjects={active.map((s) => ({ id: s.id, name: s.name }))} defaultSubjectId={active.some((s) => s.id === fach) ? fach : ""} />
+        <ChatComposer defaultModel={defaultModel} subjects={active.map((s) => ({ id: s.id, name: s.name }))} defaultSubjectId={active.some((s) => s.id === fach) ? fach : ""} />
       )}
 
       <section className="card principle">

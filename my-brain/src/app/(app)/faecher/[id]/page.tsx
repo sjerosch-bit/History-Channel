@@ -127,6 +127,13 @@ export default async function SubjectPage({ params, searchParams }: { params: Pr
           ) : (
             <ul className="card list">{shownDocs.map((d) => <DocumentRow key={d.id} d={d} />)}</ul>
           )}
+          <Link href={`/lernen/${id}`} className="card ask-card">
+            <span className="ask-card__icon"><Icon name="book" /></span>
+            <span>
+              <strong>Lernen: Lernzettel, Karteikarten, Abfragen</strong>
+              <span className="small muted">Aus diesen Unterlagen erstellen und wiederholen.</span>
+            </span>
+          </Link>
           <Link href={`/fragen?fach=${id}`} className="card ask-card">
             <span className="ask-card__icon"><Icon name="sparkles" /></span>
             <span>

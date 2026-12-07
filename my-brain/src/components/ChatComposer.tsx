@@ -14,16 +14,18 @@ export function ChatComposer({
   subjects,
   defaultSubjectId = "",
   fixedScope,
+  defaultModel = "auto",
 }: {
   conversationId?: string;
   subjects?: { id: string; name: string }[];
   defaultSubjectId?: string;
   fixedScope?: string;
+  defaultModel?: ModelChoice;
 }) {
   const router = useRouter();
   const [question, setQuestion] = useState("");
   const [subjectId, setSubjectId] = useState(defaultSubjectId);
-  const [model, setModel] = useState<ModelChoice>("auto");
+  const [model, setModel] = useState<ModelChoice>(defaultModel);
   const [live, setLive] = useState<Live | null>(null);
   const [error, setError] = useState<string | null>(null);
   const busy = useRef(false);

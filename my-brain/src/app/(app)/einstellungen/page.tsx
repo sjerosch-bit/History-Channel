@@ -2,7 +2,8 @@ import { Icon } from "@/components/Icon";
 import { SettingsForm } from "@/components/SettingsForm";
 import { BudgetForm } from "@/components/BudgetForm";
 import { aiConfigured } from "@/lib/ai/client";
-import { monthSpend } from "@/lib/ai/budget";
+import { getDefaultModel, monthSpend } from "@/lib/ai/budget";
+import { DefaultModelForm } from "@/components/BudgetForm";
 import { TIERS, formatUsd, modelName } from "@/lib/ai/models";
 import { logoutAction } from "@/lib/actions/auth";
 import { getDb, databaseMode } from "@/lib/db/client";
@@ -16,7 +17,7 @@ export const metadata = { title: "Einstellungen" };
 
 export default async function SettingsPage() {
   const db = await getDb();
-  const [settings, docStats, spend] = await Promise.all([getSettings(db), documentStats(db), monthSpend(db)]);
+  const [settings, docStats, spend, defaultModel] = await Promise.all([getSettings(db), documentStats(db), monthSpend(db), getDefaultModel(db)]);
   const storage = storageStatus();
   const mode = databaseMode();
   // Nur prüfen, ob ein Schlüssel hinterlegt ist – es findet kein API-Aufruf statt (keine Kosten).
@@ -56,6 +57,7 @@ export default async function SettingsPage() {
           </ul>
         )}
         <BudgetForm budget={spend.budget} />
+        <DefaultModelForm value={defaultModel} />
         <p className="small muted">
           Automatische Modellwahl: {TIERS.easy.name} für ganz einfache, {TIERS.simple.name} für wirklich einfache, {TIERS.complex.name} für alle anderen Fragen (im Zweifel {TIERS.complex.name}).
           Die Einordnung selbst übernimmt {TIERS.easy.name} (Bruchteile eines Cents je Frage). Lehnt Opus oder Sonnet eine Frage ab, beantwortet sie automatisch ein Ausweichmodell von Anthropic.

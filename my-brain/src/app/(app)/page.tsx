@@ -11,14 +11,18 @@ import { listSubjects } from "@/lib/repositories/subjects";
 import { recentTopics } from "@/lib/repositories/topics";
 import { documentStats, recentDocuments } from "@/lib/repositories/documents";
 import { DocumentRow } from "@/components/DocumentList";
+import { learnStats } from "@/lib/repositories/learn";
+import { todayIso } from "@/lib/dates";
 
 export const metadata = { title: "Dashboard" };
 
 export default async function Dashboard() {
   const db = await getDb();
-  const [subjects, recent, settings, docStats, recentDocs] = await Promise.all([
-    listSubjects(db), recentTopics(db, 6), getSettings(db), documentStats(db), recentDocuments(db, 5),
+  const [subjects, recent, settings, docStats, recentDocs, learn] = await Promise.all([
+    listSubjects(db), recentTopics(db, 6), getSettings(db), documentStats(db), recentDocuments(db, 5), learnStats(db, todayIso()),
   ]);
+  const dueBySubject = subjects.filter((s) => !s.archived).map((s) => ({ s, due: learn.get(s.id)?.due ?? 0 })).filter((x) => x.due > 0);
+  const totalDue = dueBySubject.reduce((n, x) => n + x.due, 0);
   const totalTopics = subjects.reduce((n, s) => n + s.topicCount, 0);
   const doneTopics = subjects.reduce((n, s) => n + s.doneCount, 0);
   const inProgress = subjects.reduce((n, s) => n + s.inProgressCount, 0);
@@ -34,6 +38,20 @@ export default async function Dashboard() {
         </div>
         <Link href="/faecher/neu" className="btn btn--primary"><Icon name="plus" size={18} />Neues Fach</Link>
       </header>
+
+      {totalDue > 0 && (
+        <section className="card due-banner" aria-label="Heute fällig">
+          <span className="ask-card__icon"><Icon name="book" /></span>
+          <div>
+            <strong>Heute fällig: {totalDue} {totalDue === 1 ? "Karteikarte" : "Karteikarten"}</strong>
+            <div className="due-banner__links">
+              {dueBySubject.map(({ s, due }) => (
+                <Link key={s.id} href={`/lernen/${s.id}/wiederholen`} className="chip">{s.name} ({due})</Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="stats" aria-label="Überblick">
         <div className="stat stat--hero">
@@ -154,7 +172,7 @@ export default async function Dashboard() {
               </li>
             ))}
           </ul>
-          <p className="small muted note">Diese Funktionen sind noch nicht eingebaut und werden in den nächsten Phasen entwickelt.</p>
+          <p className="small muted note">Diese Funktionen sind noch nicht eingebaut.</p>
       </section>
     </div>
   );

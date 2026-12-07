@@ -7,7 +7,7 @@ import { Icon } from "@/components/Icon";
 import { BudgetMeter, SetupHint } from "@/components/AiParts";
 import { deleteConversationAction } from "@/lib/actions/conversations";
 import { aiConfigured } from "@/lib/ai/client";
-import { monthSpend } from "@/lib/ai/budget";
+import { getDefaultModel, monthSpend } from "@/lib/ai/budget";
 import { formatUsd } from "@/lib/ai/models";
 import { getDb } from "@/lib/db/client";
 import { getConversation, listMessages } from "@/lib/repositories/conversations";
@@ -19,7 +19,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
   const db = await getDb();
   const conv = await getConversation(db, id);
   if (!conv) notFound();
-  const [messages, spend] = await Promise.all([listMessages(db, id), monthSpend(db)]);
+  const [messages, spend, defaultModel] = await Promise.all([listMessages(db, id), monthSpend(db), getDefaultModel(db)]);
   const scope = conv.subjectName ? `Nur ${conv.subjectName}` : "Alle Fächer";
 
   return (
@@ -68,7 +68,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
       ) : spend.remaining <= 0.001 ? (
         <p className="notice notice--warn">Monatslimit erreicht – Rückfragen sind erst wieder möglich, wenn du das Limit in den <Link href="/einstellungen#kosten" className="link">Einstellungen</Link> erhöhst oder ein neuer Monat beginnt.</p>
       ) : (
-        <ChatComposer conversationId={conv.id} fixedScope={scope} />
+        <ChatComposer conversationId={conv.id} fixedScope={scope} defaultModel={defaultModel} />
       )}
       <BudgetMeter spend={spend} />
     </div>

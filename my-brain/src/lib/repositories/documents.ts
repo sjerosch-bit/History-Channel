@@ -218,6 +218,8 @@ export async function deleteDocumentRows(db: Client, ids: string[]): Promise<{ d
     [
       { sql: `DELETE FROM document_pages WHERE document_id IN (${marks})`, args: ids },
       { sql: `DELETE FROM page_index WHERE document_id IN (${marks})`, args: ids },
+      { sql: `UPDATE summaries SET document_id = NULL WHERE document_id IN (${marks})`, args: ids },
+      { sql: `UPDATE quizzes SET document_id = NULL WHERE document_id IN (${marks})`, args: ids },
       { sql: `DELETE FROM documents WHERE id IN (${marks})`, args: ids },
     ],
     "write",

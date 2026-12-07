@@ -79,6 +79,9 @@ export async function deleteTopic(db: Client, id: string): Promise<void> {
   await db.batch(
     [
       { sql: "UPDATE documents SET topic_id = NULL WHERE topic_id = ?", args: [id] },
+      { sql: "UPDATE summaries SET topic_id = NULL WHERE topic_id = ?", args: [id] },
+      { sql: "UPDATE flashcards SET topic_id = NULL WHERE topic_id = ?", args: [id] },
+      { sql: "UPDATE quizzes SET topic_id = NULL WHERE topic_id = ?", args: [id] },
       { sql: "DELETE FROM topics WHERE id = ?", args: [id] },
     ],
     "write",

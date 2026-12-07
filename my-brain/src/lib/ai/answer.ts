@@ -38,16 +38,21 @@ export function cleanHistory(messages: { role: "user" | "assistant"; content: st
 
 export type AnswerResult = { blocks: AnswerBlock[]; model: string; usage: Usage; costUsd: number; stop: StopReason };
 
-/** Baut die Anfrage. Dokumente stehen nur in der letzten Nutzernachricht (document_index 0 = Quelle 1). */
-export function buildAnswerRequest(tier: Tier, question: string, history: HistoryTurn[], sources: Source[], scope: string) {
-  const t = TIERS[tier];
-  const docs = sources.map((s) => ({
+/** Unterlagen als Dokumente mit aktivierten Belegen (document_index 0 = Quelle 1). */
+export function documentBlocks(sources: Source[]) {
+  return sources.map((s) => ({
     type: "document" as const,
     source: { type: "text" as const, media_type: "text/plain" as const, data: s.text },
     title: `${s.documentTitle} – ${s.locator}${s.excerpt ? " (Ausschnitt)" : ""}`,
     context: `Fach: ${s.subjectName}${s.topicTitle ? ` · Thema: ${s.topicTitle}` : ""}`,
     citations: { enabled: true },
   }));
+}
+
+/** Baut die Anfrage. Dokumente stehen nur in der letzten Nutzernachricht (document_index 0 = Quelle 1). */
+export function buildAnswerRequest(tier: Tier, question: string, history: HistoryTurn[], sources: Source[], scope: string) {
+  const t = TIERS[tier];
+  const docs = documentBlocks(sources);
   const note = sources.length
     ? `Suchbereich: ${scope}. Oben stehen ${sources.length} passende Stellen aus meinen Unterlagen.`
     : `Suchbereich: ${scope}. In meinen Unterlagen wurde zu dieser Frage nichts Passendes gefunden.`;
