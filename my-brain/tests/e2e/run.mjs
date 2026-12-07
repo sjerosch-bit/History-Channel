@@ -1,0 +1,344 @@
+/**
+ * End-to-End-Test von Phase 1 im echten Browser (Chromium/Playwright).
+ * Startet den Produktions-Server mit einer frischen Test-Datenbank.
+ *   npm run build && npm run test:e2e
+ */
+import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
+import { mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const { chromium, request: pwRequest } = require("playwright");
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const OUT = path.join(ROOT, "tests/e2e/output");
+const PORT = 3123;
+const BASE = `http://localhost:${PORT}`;
+const PASSWORD = "e2e-passwort";
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(OUT, { recursive: true });
+const ENV = {
+  ...process.env,
+  PORT: String(PORT),
+  APP_PASSWORD: PASSWORD,
+  AUTH_SECRET: "e2e-secret-e2e-secret-e2e-secret-e2e",
+  DATABASE_URL: `file:${path.join(OUT, "e2e.db")}`,
+  ANTHROPIC_API_KEY: "",
+};
+
+const results = [];
+let failed = 0;
+async function step(name, fn) {
+  try {
+    await fn();
+    results.push(`✅ ${name}`);
+  } catch (e) {
+    failed++;
+    results.push(`❌ ${name}\n     ${String(e?.message ?? e).split("\n")[0]}`);
+  }
+}
+function assert(cond, msg) { if (!cond) throw new Error(msg); }
+
+let server;
+async function startServer() {
+  server = spawn(process.execPath, [path.join(ROOT, "node_modules/next/dist/bin/next"), "start", "-p", String(PORT)], {
+    cwd: ROOT, env: ENV, stdio: ["ignore", "pipe", "pipe"], detached: true,
+  });
+  server.stderr.on("data", (d) => process.stderr.write(`[server] ${d}`));
+  for (let i = 0; i < 60; i++) {
+    try { if ((await fetch(`${BASE}/api/health`)).ok) return; } catch {}
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error("Server startet nicht");
+}
+async function stopServer() {
+  // Ganze Prozessgruppe beenden (next start startet Kindprozesse).
+  const exited = new Promise((r) => server.once("exit", r));
+  try { process.kill(-server.pid, "SIGTERM"); } catch {}
+  await exited;
+  for (let i = 0; i < 40; i++) {
+    try { await fetch(`${BASE}/api/health`); } catch { return; }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error("Server läuft nach Stopp weiter");
+}
+
+const consoleErrors = [];
+async function login(page) {
+  await page.goto(`${BASE}/login`);
+  await page.fill('input[name="password"]', PASSWORD);
+  await Promise.all([page.waitForURL(`${BASE}/`), page.click('button[type="submit"]')]);
+}
+
+try { await fetch(`${BASE}/api/health`); throw new Error(`Port ${PORT} ist schon belegt – alten Server beenden.`); } catch (e) { if (String(e.message).startsWith("Port")) throw e; }
+await startServer();
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const page = await ctx.newPage();
+page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(`${page.url()}: ${m.text()}`); });
+page.on("pageerror", (e) => consoleErrors.push(`${page.url()}: ${e.message}`));
+page.on("dialog", (d) => d.accept());
+
+await step("Health-Check der Datenbank", async () => {
+  const j = await (await fetch(`${BASE}/api/health`)).json();
+  assert(j.ok && j.database === "local-file", JSON.stringify(j));
+});
+
+await step("Ohne Login → Umleitung auf /login (Dashboard, Fächer, Fachseite)", async () => {
+  for (const p of ["/", "/faecher", "/einstellungen", "/faecher/irgendwas"]) {
+    await page.goto(BASE + p);
+    assert(page.url() === `${BASE}/login`, `${p} → ${page.url()}`);
+  }
+});
+
+await step("Falsches Passwort wird abgelehnt", async () => {
+  await page.fill('input[name="password"]', "falsch");
+  await page.click('button[type="submit"]');
+  await page.getByText("Falsches Passwort.").waitFor();
+  assert(page.url() === `${BASE}/login`, "nicht auf Login geblieben");
+});
+
+await step("Login mit richtigem Passwort → Dashboard (leer)", async () => {
+  await login(page);
+  await page.locator("main").getByText("Noch keine Fächer").waitFor();
+  const cookie = (await ctx.cookies()).find((c) => c.name === "mybrain_session");
+  assert(cookie?.httpOnly, "Session-Cookie nicht httpOnly");
+  await page.screenshot({ path: path.join(OUT, "01-dashboard-leer.png") });
+});
+
+await step("Schnellstart: Standardfächer anlegen", async () => {
+  await page.goto(`${BASE}/faecher`);
+  await page.locator('label.chip-check:has-text("Biologie")').click();
+  await Promise.all([page.waitForURL(`${BASE}/faecher?angelegt=4`), page.click('button:has-text("Ausgewählte Fächer anlegen")')]);
+  await page.getByText("4 Fächer angelegt.").waitFor();
+  const names = await page.locator(".manage-row__name").allInnerTexts();
+  assert(names.length === 4, `erwartet 4, ist ${names.length}: ${names}`);
+});
+
+let subjectUrl;
+await step("Neues Fach: Validierung (leer, doppelt) und Anlage", async () => {
+  await page.goto(`${BASE}/faecher/neu`);
+  await page.click('button:has-text("Fach anlegen")');
+  await page.getByText("Bitte einen Namen eingeben.").waitFor();
+  await page.fill('input[name="name"]', "mathematik");
+  await page.click('button:has-text("Fach anlegen")');
+  await page.getByText("existiert bereits").waitFor();
+  await page.fill('input[name="name"]', "Geschichte");
+  await page.selectOption('select[name="level"]', "LK");
+  await page.selectOption('select[name="examNumber"]', "2");
+  await page.fill('input[name="teacher"]', "Hr. Schmidt");
+  await page.locator('label.swatch[title="amber"]').click();
+  await page.locator('label.icon-pick[title="landmark"]').click();
+  await Promise.all([page.waitForURL(/\/faecher\/[0-9a-f-]{36}$/), page.click('button:has-text("Fach anlegen")')]);
+  subjectUrl = page.url();
+  await page.locator("h1", { hasText: "Geschichte" }).waitFor();
+  await page.getByText("2. Prüfungsfach").waitFor();
+  await page.getByText("Leistungskurs").waitFor();
+});
+
+await step("Fachseite: nicht integrierte Funktionen deutlich gekennzeichnet", async () => {
+  const n = await page.getByText(/Noch nicht verfügbar · geplant für Phase/).count();
+  assert(n === 2, `erwartet 2 Kennzeichnungen, ist ${n}`);
+  assert(await page.locator('button:has-text("Dokument hochladen")').isDisabled(), "Upload-Button nicht deaktiviert");
+});
+
+await step("Themen: Validierung, Anlegen, Gruppierung nach Halbjahr", async () => {
+  await page.click('button:has-text("Thema hinzufügen")');
+  await page.getByText("Bitte einen Titel eingeben.").waitFor();
+  const add = async (title, sem) => {
+    await page.fill('.topic-form input[name="title"]', title);
+    await page.selectOption('.topic-form select[name="semester"]', sem);
+    await page.click('button:has-text("Thema hinzufügen")');
+    await page.locator(".topic__title", { hasText: title }).waitFor();
+  };
+  await add("Weimarer Republik", "Q1");
+  await add("Industrialisierung", "Q1");
+  await add("Kalter Krieg", "Q3");
+  await add("Methoden der Quellenanalyse", "");
+  const groups = await page.locator(".topic-group__title").allInnerTexts();
+  assert(groups.length === 3 && groups[0].startsWith("Q1"), `Gruppen: ${groups}`);
+});
+
+await step("Themen: Status weiterschalten (Offen → In Arbeit → Gelernt)", async () => {
+  const row = page.locator("li.topic", { hasText: "Weimarer Republik" });
+  await row.locator(".status-dot").click();
+  await page.locator("li.topic--in_progress", { hasText: "Weimarer Republik" }).waitFor();
+  await page.locator("li.topic", { hasText: "Weimarer Republik" }).locator(".status-dot").click();
+  await page.locator("li.topic--done", { hasText: "Weimarer Republik" }).waitFor();
+  await page.getByText("Fortschritt 25 %").waitFor();
+});
+
+await step("Themen: bearbeiten und löschen (mit Rückfrage)", async () => {
+  const row = page.locator("li.topic", { hasText: "Industrialisierung" });
+  await row.locator('button[title="Bearbeiten"]').click();
+  await page.fill('.topic--editing input[name="title"]', "Industrialisierung in Deutschland");
+  await page.selectOption('.topic--editing select[name="semester"]', "Q2");
+  await page.click('.topic--editing button:has-text("Speichern")');
+  await page.locator(".topic__title", { hasText: "Industrialisierung in Deutschland" }).waitFor();
+  await page.locator("li.topic", { hasText: "Kalter Krieg" }).locator('button[aria-label*="löschen"]').click();
+  await page.locator(".topic__title", { hasText: "Kalter Krieg" }).waitFor({ state: "detached" });
+});
+
+await step("Sicherheit: Server Action ohne Login wird abgewiesen (mit Gegenprobe)", async () => {
+  const sel = (st) => page.locator(`li.topic--${st}`, { hasText: "Industrialisierung" });
+  // 1. Echte Anfrage „Offen → In Arbeit“ mitschneiden.
+  const reqP = page.waitForRequest((r) => r.method() === "POST" && !!r.headers()["next-action"]);
+  reqP.catch(() => {});
+  await page.locator("li.topic", { hasText: "Industrialisierung" }).locator(".status-dot").click();
+  const req = await reqP;
+  await sel("in_progress").waitFor();
+  // 2. Weiter auf „Gelernt“ schalten.
+  await page.locator("li.topic", { hasText: "Industrialisierung" }).locator(".status-dot").click();
+  await sel("done").waitFor();
+  const headers = { ...req.headers() };
+  delete headers.cookie;
+  const replay = async (withCookie) => {
+    const c = await pwRequest.newContext(withCookie ? { storageState: await ctx.storageState() } : {});
+    await c.post(req.url(), { headers, data: req.postDataBuffer(), maxRedirects: 0 }).catch(() => {});
+    await c.dispose();
+  };
+  // 3. Ohne Login erneut senden → muss wirkungslos bleiben.
+  await replay(false);
+  await page.reload();
+  assert(await sel("done").count() === 1, "Status wurde OHNE Login geändert!");
+  // 4. Gegenprobe mit Login → Replay wirkt (beweist, dass Schritt 3 aussagekräftig ist).
+  await replay(true);
+  await page.reload();
+  assert(await sel("in_progress").count() === 1, "Gegenprobe fehlgeschlagen – Replay wirkt auch mit Login nicht");
+});
+
+await step("Fach bearbeiten → Name in Navigation aktualisiert", async () => {
+  await page.click('a:has-text("Bearbeiten")');
+  await page.fill('input[name="name"]', "Geschichte LK");
+  await Promise.all([page.waitForURL(subjectUrl), page.click('button:has-text("Änderungen speichern")')]);
+  await page.locator(".sidebar__subjects a", { hasText: "Geschichte LK" }).waitFor();
+});
+
+await step("Fächer sortieren (nach oben)", async () => {
+  await page.goto(`${BASE}/faecher`);
+  const before = await page.locator(".manage-row__name").allInnerTexts();
+  const last = before.at(-1).split(" ·")[0].trim();
+  await page.click(`button[aria-label="${last} nach oben"]`);
+  await page.waitForFunction((n) => {
+    const els = [...document.querySelectorAll(".manage-row__name")].map((e) => e.textContent);
+    return els.at(-2)?.startsWith(n);
+  }, last);
+});
+
+await step("Archivieren → verschwindet aus Dashboard, Wiederherstellen, endgültig Löschen", async () => {
+  await page.click('button[aria-label="Biologie archivieren"]');
+  await page.getByText("Archiv (1)").waitFor();
+  await page.goto(BASE);
+  assert(await page.locator(".subject-card", { hasText: "Biologie" }).count() === 0, "Archiviertes Fach im Dashboard");
+  await page.goto(`${BASE}/faecher`);
+  await page.click('button[aria-label="Biologie wiederherstellen"]');
+  await page.getByText("Archiv (0)").waitFor();
+  await page.click('button[aria-label="Englisch archivieren"]');
+  await page.getByText("Archiv (1)").waitFor();
+  await page.click('button[aria-label="Englisch endgültig löschen"]');
+  await page.getByText("Archiv (0)").waitFor();
+  assert(await page.locator(".manage-row__name", { hasText: "Englisch" }).count() === 0, "Englisch noch vorhanden");
+});
+
+await step("Einstellungen: Name + Abiturdatum → Dashboard-Countdown", async () => {
+  await page.goto(`${BASE}/einstellungen`);
+  await page.fill('input[name="studentName"]', "Alex");
+  await page.fill('input[name="abiturDate"]', "2027-04-20");
+  await page.click('button:has-text("Speichern")');
+  await page.getByText("Einstellungen gespeichert.").waitFor();
+  await page.getByText("Nicht eingerichtet").waitFor(); // Claude-Key nicht gesetzt → ehrlich angezeigt
+  await page.goto(BASE);
+  await page.locator("h1", { hasText: ", Alex" }).waitFor();
+  await page.getByText("Tage bis zum Abitur (20. April 2027)").waitFor();
+});
+
+await step("Unbekanntes Fach → Seite „Nicht gefunden“", async () => {
+  // Hinweis: wegen Streaming (loading.tsx) liefert Next.js hier HTTP 200 + noindex statt 404.
+  await page.goto(`${BASE}/faecher/gibt-es-nicht`);
+  await page.locator("h1", { hasText: "Nicht gefunden" }).waitFor();
+});
+
+// ── Responsive: Desktop, iPad quer/hoch, Smartphone ──
+const VIEWPORTS = [
+  { name: "desktop", width: 1440, height: 900, nav: "sidebar" },
+  { name: "ipad-quer", width: 1180, height: 820, nav: "sidebar", touch: true },
+  { name: "ipad-hoch", width: 820, height: 1180, nav: "tabbar", touch: true },
+  { name: "iphone", width: 390, height: 844, nav: "tabbar", touch: true },
+];
+for (const vp of VIEWPORTS) {
+  await step(`Responsive ${vp.name} (${vp.width}×${vp.height}): Navigation, kein Überlauf, Touch-Ziele ≥ 44 px`, async () => {
+    const c = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: !!vp.touch, deviceScaleFactor: 1, storageState: await ctx.storageState() });
+    const p = await c.newPage();
+    p.on("pageerror", (e) => consoleErrors.push(`${vp.name}: ${e.message}`));
+    for (const [slug, url] of [["dashboard", "/"], ["faecher", "/faecher"], ["fach", subjectUrl.replace(BASE, "")], ["neu", "/faecher/neu"], ["einstellungen", "/einstellungen"]]) {
+      await p.goto(BASE + url);
+      await p.locator("main h1").first().waitFor();
+      const info = await p.evaluate(() => {
+        const vis = (sel) => { const e = document.querySelector(sel); return !!e && getComputedStyle(e).display !== "none"; };
+        const small = [...document.querySelectorAll("main .btn, main .icon-btn, .tabbar .tab, .sidebar .navlink, main .status-dot")]
+          .filter((e) => e.offsetParent !== null)
+          .map((e) => { const r = e.getBoundingClientRect(); return { h: r.height, w: r.width, t: e.getAttribute("aria-label") || e.textContent.trim() }; })
+          .filter((r) => r.h < 44 || r.w < 44);
+        return { overflow: document.documentElement.scrollWidth - window.innerWidth, sidebar: vis(".sidebar"), tabbar: vis(".tabbar"), small };
+      });
+      assert(info.overflow <= 0, `${slug}: horizontaler Überlauf ${info.overflow}px`);
+      assert(vp.nav === "sidebar" ? info.sidebar && !info.tabbar : info.tabbar && !info.sidebar, `${slug}: falsche Navigation`);
+      if (vp.touch) assert(info.small.length === 0, `${slug}: zu kleine Touch-Ziele: ${JSON.stringify(info.small.slice(0, 3))}`);
+      await p.screenshot({ path: path.join(OUT, `${vp.name}-${slug}.png`), fullPage: slug !== "fach" });
+    }
+    if (vp.nav === "tabbar") {
+      await p.goto(BASE);
+      await p.click('.tabbar a:has-text("Fächer")');
+      await p.waitForURL(`${BASE}/faecher`);
+      assert(await p.locator('.tabbar a[aria-current="page"]').innerText() === "Fächer", "Tab nicht aktiv markiert");
+    }
+    await c.close();
+  });
+}
+
+await step("Dunkelmodus wird unterstützt", async () => {
+  const c = await browser.newContext({ viewport: { width: 1180, height: 820 }, colorScheme: "dark", storageState: await ctx.storageState() });
+  const p = await c.newPage();
+  await p.goto(BASE);
+  await p.locator("main h1").waitFor();
+  const bg = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  assert(bg === "rgb(12, 12, 16)", `Hintergrund ${bg}`);
+  await p.screenshot({ path: path.join(OUT, "dark-dashboard.png") });
+  await c.close();
+});
+
+await step("Abmelden beendet die Sitzung", async () => {
+  await page.goto(`${BASE}/einstellungen`);
+  await Promise.all([page.waitForURL(`${BASE}/login`), page.locator("main").getByRole("button", { name: "Abmelden" }).click()]);
+  await page.goto(`${BASE}/faecher`);
+  assert(page.url() === `${BASE}/login`, "nach Logout noch Zugriff");
+});
+
+await step("Daten bleiben nach Server-Neustart erhalten", async () => {
+  await stopServer();
+  await startServer();
+  await login(page);
+  await page.locator(".subject-card", { hasText: "Geschichte LK" }).waitFor();
+  await page.goto(subjectUrl);
+  await page.locator("li.topic--done", { hasText: "Weimarer Republik" }).waitFor();
+  assert(await page.locator("li.topic").count() === 3, "Themenanzahl falsch");
+});
+
+await step("Keine Browser-Konsolenfehler", async () => {
+  assert(consoleErrors.length === 0, consoleErrors.join(" | "));
+});
+
+await step("Kein API-Schlüssel/Server-Geheimnis im Frontend-Bundle", async () => {
+  const dir = path.join(ROOT, ".next/static");
+  const walk = (d) => readdirSync(d).flatMap((f) => { const p = path.join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
+  const hits = walk(dir).filter((f) => /ANTHROPIC_API_KEY|AUTH_SECRET|APP_PASSWORD|DATABASE_AUTH_TOKEN/.test(readFileSync(f, "utf8")));
+  assert(hits.length === 0, hits.join(", "));
+});
+
+await browser.close();
+await stopServer();
+console.log("\n" + results.join("\n"));
+console.log(`\n${results.length - failed}/${results.length} Prüfungen bestanden. Screenshots: tests/e2e/output/`);
+process.exit(failed ? 1 : 0);

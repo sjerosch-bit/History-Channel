@@ -28,3 +28,7 @@
 - Per-video files: WW1 at the repo root (`script.md`, `scenes.md`, `youtube.md`) + `src/ww1/`; WW2 in `ww2/` + `src/ww2/` (reuses the WW1 kit, icons, map and theme; extra icons in `src/ww2/icons2.tsx`).
 - Style: black background, white glowing line icons, red accent, Oswald font (bundled in `public/fonts`, because Chrome here can't fetch Google Fonts through the proxy).
 - In this cloud container Remotion uses the preinstalled Chromium (set in `remotion.config.ts`).
+
+## MY BRAIN (separate web app in `my-brain/`)
+- Personal study app (Next.js 16 + libSQL), independent of the video pipeline: own `package.json`, see `my-brain/README.md`.
+- Tests: `npm test` (unit) and `npm run build && npm run test:e2e` (browser) inside `my-brain/`.
