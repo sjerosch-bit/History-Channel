@@ -19,7 +19,7 @@ export type Subject = {
   updatedAt: string;
 };
 
-export type SubjectWithStats = Subject & { topicCount: number; doneCount: number; inProgressCount: number };
+export type SubjectWithStats = Subject & { topicCount: number; doneCount: number; inProgressCount: number; documentCount: number };
 
 function toSubject(r: Row): Subject {
   return {
@@ -59,7 +59,8 @@ export async function listSubjects(db: Client, opts: { archived?: boolean } = {}
     sql: `SELECT s.*,
             (SELECT COUNT(*) FROM topics t WHERE t.subject_id = s.id) AS topic_count,
             (SELECT COUNT(*) FROM topics t WHERE t.subject_id = s.id AND t.status = 'done') AS done_count,
-            (SELECT COUNT(*) FROM topics t WHERE t.subject_id = s.id AND t.status = 'in_progress') AS in_progress_count
+            (SELECT COUNT(*) FROM topics t WHERE t.subject_id = s.id AND t.status = 'in_progress') AS in_progress_count,
+            (SELECT COUNT(*) FROM documents d WHERE d.subject_id = s.id AND d.status = 'ready') AS document_count
           FROM subjects s WHERE s.archived = ? ORDER BY s.sort_order, s.name`,
     args: [opts.archived ? 1 : 0],
   });
@@ -68,6 +69,7 @@ export async function listSubjects(db: Client, opts: { archived?: boolean } = {}
     topicCount: num(r, "topic_count"),
     doneCount: num(r, "done_count"),
     inProgressCount: num(r, "in_progress_count"),
+    documentCount: num(r, "document_count"),
   }));
 }
 
@@ -119,10 +121,12 @@ export async function setSubjectArchived(db: Client, id: string, archived: boole
   await db.execute({ sql: "UPDATE subjects SET archived = ?, updated_at = ? WHERE id = ?", args });
 }
 
-/** Löscht das Fach samt Themen (unwiderruflich). */
+/** Löscht das Fach samt Themen und Dokument-Datensätzen (Dateien entfernt die Action). */
 export async function deleteSubject(db: Client, id: string): Promise<void> {
   await db.batch(
     [
+      { sql: "DELETE FROM document_pages WHERE document_id IN (SELECT id FROM documents WHERE subject_id = ?)", args: [id] },
+      { sql: "DELETE FROM documents WHERE subject_id = ?", args: [id] },
       { sql: "DELETE FROM topics WHERE subject_id = ?", args: [id] },
       { sql: "DELETE FROM subjects WHERE id = ?", args: [id] },
     ],

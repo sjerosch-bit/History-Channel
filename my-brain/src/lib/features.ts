@@ -14,7 +14,8 @@ export const FEATURES: Feature[] = [
   { key: "dashboard", title: "Dashboard", description: "Überblick über Fächer, Themen und Abitur-Countdown.", phase: 1, status: "available" },
   { key: "subjects", title: "Fächerverwaltung", description: "Fächer anlegen, bearbeiten, sortieren, archivieren, löschen.", phase: 1, status: "available" },
   { key: "topics", title: "Themen je Fach", description: "Themen pro Halbjahr mit Lernstatus.", phase: 1, status: "available" },
-  { key: "upload", title: "Dokumente hochladen", description: "PDFs, Bilder, Präsentationen und Texte einem Fach und Thema zuordnen.", phase: 2, status: "planned" },
+  { key: "upload", title: "Dokumente hochladen", description: "PDFs, Präsentationen, Word- und Textdateien mit Texterkennung; Bilder werden gespeichert. Suche in allen Texten.", phase: 2, status: "available" },
+  { key: "ocr", title: "Texterkennung für Scans und Fotos", description: "Text aus Bildern und gescannten PDFs lesen (über Claude, kostenpflichtig).", phase: 3, status: "planned" },
   { key: "ai", title: "Claude fragen – mit Quellen", description: "Antworten zuerst aus deinen Unterlagen, Allgemeinwissen klar gekennzeichnet.", phase: 3, status: "planned" },
   { key: "learn", title: "Lernwerkzeuge", description: "Zusammenfassungen, Karteikarten und Abfragen aus deinen Unterlagen.", phase: 4, status: "planned" },
 ];

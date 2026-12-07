@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useState } from "react";
 import { TOPIC_STATUS, type TopicStatus } from "@/lib/catalog";
 import { deleteTopicAction, setTopicStatusAction } from "@/lib/actions/topics";
@@ -10,7 +11,7 @@ import { TopicForm } from "./TopicForm";
 
 const NEXT: Record<TopicStatus, TopicStatus> = { open: "in_progress", in_progress: "done", done: "open" };
 
-export function TopicItem({ topic }: { topic: Topic }) {
+export function TopicItem({ topic, docCount = 0 }: { topic: Topic; docCount?: number }) {
   const [editing, setEditing] = useState(false);
   const close = useCallback(() => setEditing(false), []);
   if (editing) {
@@ -34,6 +35,11 @@ export function TopicItem({ topic }: { topic: Topic }) {
         <span className="topic__title">{topic.title}</span>
         {topic.description && <span className="topic__desc muted">{topic.description}</span>}
       </div>
+      {docCount > 0 && (
+        <Link href={`/faecher/${topic.subjectId}?thema=${topic.id}#unterlagen`} className="doc-count" scroll={false} aria-label={`${docCount} Unterlagen zu „${topic.title}“ anzeigen`} title="Unterlagen anzeigen">
+          <Icon name="file" size={15} />{docCount}
+        </Link>
+      )}
       <span className={`pill pill--${topic.status}`}>{TOPIC_STATUS[topic.status]}</span>
       <div className="topic__actions">
         <button type="button" className="icon-btn" onClick={() => setEditing(true)} aria-label={`„${topic.title}“ bearbeiten`} title="Bearbeiten"><Icon name="edit" size={18} /></button>

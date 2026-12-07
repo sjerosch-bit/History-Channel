@@ -13,6 +13,7 @@ export type NavSubject = { id: string; name: string; color: SubjectColor; icon: 
 const NAV = [
   { href: "/", label: "Dashboard", icon: "home" },
   { href: "/faecher", label: "Fächer", icon: "grid" },
+  { href: "/unterlagen", label: "Unterlagen", icon: "folder" },
   { href: "/einstellungen", label: "Einstellungen", icon: "settings" },
 ];
 

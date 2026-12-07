@@ -4,8 +4,9 @@ Persönliches KI-Lernsystem für Oberstufe und Abitur: Fächer, Themen und (ab P
 später mit Claude als Lernpartner. **Grundprinzip:** Eigene Unterlagen haben Vorrang. Ergänzungen aus Allgemeinwissen
 werden klar gekennzeichnet.
 
-> **Stand: Phase 1** – Grundlage, Dashboard, Fächerverwaltung, Fachseiten, Navigation, Login.
-> Upload und Claude-Funktionen sind **noch nicht eingebaut** und in der App überall als „noch nicht verfügbar“ markiert.
+> **Stand: Phase 2** – Grundlage, Dashboard, Fächer, Themen, Login (Phase 1) sowie Unterlagen: Upload, Zuordnung zu Fach/Thema,
+> Textauslese je Seite/Folie, Suche (Phase 2). Claude-Funktionen und Texterkennung für Scans/Fotos sind **noch nicht eingebaut**
+> und in der App als „noch nicht verfügbar“ markiert.
 
 ## Schnellstart (lokal)
 
@@ -23,12 +24,26 @@ In Safari über „Teilen → Zum Home-Bildschirm“ lässt sich die App wie ein
 
 ## Cloud-Hosting (kostenlos möglich)
 
-Vorgesehen: **Vercel** (App) + **Turso** (SQLite-kompatible Datenbank, Free-Tier).
+Vorgesehen: **Vercel** (App) + **Turso** (SQLite-kompatible Datenbank) + **Cloudflare R2** (Dateien, 10 GB gratis).
 
 1. Turso-Datenbank anlegen → URL (`libsql://…`) und Token notieren.
-2. Projekt bei Vercel importieren, **Root Directory: `my-brain`**.
-3. Umgebungsvariablen setzen: `APP_PASSWORD`, `AUTH_SECRET`, `DATABASE_URL`, `DATABASE_AUTH_TOKEN`.
-4. Deployen. Das Schema migriert sich beim ersten Zugriff selbst (alternativ `npm run db:migrate`).
+2. **R2 einrichten** (Cloudflare-Dashboard → R2):
+   - Bucket anlegen, z. B. `my-brain` (nicht öffentlich machen).
+   - *Manage R2 API Tokens* → Token mit **Object Read & Write**, nur für diesen Bucket → Access Key ID + Secret notieren.
+   - Bucket → *Settings → CORS Policy* (nötig, weil der Browser direkt zu R2 hochlädt):
+     ```json
+     [{ "AllowedOrigins": ["https://DEINE-APP.vercel.app", "http://localhost:3000"],
+        "AllowedMethods": ["PUT"], "AllowedHeaders": ["content-type"], "MaxAgeSeconds": 3600 }]
+     ```
+3. Projekt bei Vercel importieren, **Root Directory: `my-brain`**.
+4. Umgebungsvariablen setzen: `APP_PASSWORD`, `AUTH_SECRET`, `DATABASE_URL`, `DATABASE_AUTH_TOKEN`,
+   `STORAGE_DRIVER=r2`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`.
+5. Deployen. Das Schema migriert sich beim ersten Zugriff selbst (alternativ `npm run db:migrate`).
+
+**So läuft ein Upload:** Die App legt einen Datensatz an und erzeugt eine 15 Minuten gültige, signierte Upload-Adresse
+(Größe und Dateityp sind mitsigniert). Der Browser lädt die Datei direkt zu R2 – an Vercels 4,5-MB-Grenze für Anfragen vorbei.
+Danach prüft der Server Größe und Dateisignatur, liest den Text aus und schaltet das Dokument frei. Downloads laufen über
+5 Minuten gültige, signierte Links – der Bucket bleibt privat.
 
 Das Session-Cookie wird hinter HTTPS automatisch als `Secure` gesetzt.
 
@@ -42,6 +57,7 @@ Das Session-Cookie wird hinter HTTPS automatisch als `Secure` gesetzt.
 | `npm test` | Unit-Tests (Repositories, Auth, Validierung, Datum) |
 | `npm run build && npm run test:e2e` | Browser-Test aller Phase-1-Funktionen inkl. iPad/Desktop/Smartphone |
 | `npm run db:migrate` | Schema manuell migrieren |
+| `python3 scripts/make-fixtures.py` | Testdateien (PDF, PPTX, DOCX, …) neu erzeugen |
 
 ## Architektur
 
@@ -53,7 +69,10 @@ src/
       page.tsx              Dashboard
       faecher/              Fächerverwaltung, neu, [id] (Fachseite), [id]/bearbeiten
       einstellungen/        Name, Abiturdatum, Systemstatus, Funktionsumfang
+      unterlagen/           alle Unterlagen + Volltextsuche
+      dokumente/[id]/       Dokumentseite: Vorschau, erkannter Text je Seite, Zuordnung
     api/health/             technischer Statuscheck
+    api/dokumente/[id]/     upload (nur lokaler Speicher) · datei (Ansehen/Download, nur mit Login)
   components/               UI-Bausteine (AppShell, Formulare, Icons, Platzhalter)
   lib/
     db/                     libSQL-Client + versionierte Migrationen
@@ -61,6 +80,9 @@ src/
     actions/                Server Actions – prüfen IMMER zuerst die Sitzung
     auth/                   signiertes Sitzungs-Cookie (HMAC-SHA256), Passwortvergleich in konstanter Zeit
     validation.ts           Zod-Schemas für alle Eingaben
+    storage/                Speicher-Adapter: lokal (data/uploads) und Cloudflare R2 (S3-API, signierte URLs)
+    extract/                Textauslese: PDF (je Seite), PPTX (je Folie + Notizen), DOCX, TXT/MD; Signaturprüfung
+    documents-catalog.ts    erlaubte Dateitypen, 50-MB-Grenze, Hinweise (z. B. Keynote → PDF exportieren)
     catalog.ts              Farben, Symbole, Halbjahre, Standardfächer
     features.ts             Register: was ist eingebaut, was geplant (steuert die Kennzeichnung in der UI)
 ```
@@ -71,9 +93,11 @@ src/
 - Schema-Änderungen nur als **neue** Migration am Ende von `lib/db/migrations.ts`.
 - Neue Funktionen zuerst in `lib/features.ts` als `planned` eintragen → sie erscheinen automatisch als „noch nicht verfügbar“.
 
+### Datenmodell Unterlagen
+`documents` (Fach, optional Thema, Titel, Typ, Größe, Speicherort, Text-Status) und `document_pages` (Text je Seite/Folie).
+Die Seitennummern sind die Grundlage für spätere Quellenangaben („Skript Weimar, S. 2“).
+
 ### Vorbereitet für spätere Phasen
-- **Phase 2 – Dokumente:** neue Tabelle `documents` (Fach, Thema, Dateityp, Speicherort, extrahierter Text) +
-  Speicher-Adapter (lokal: `data/uploads`, Cloud: z. B. Vercel Blob). *Speicher-Wahl wird vorher mit dir abgestimmt.*
 - **Phase 3 – Claude:** Route Handler `app/api/ask` (nur Server), Suche in eigenen Unterlagen zuerst,
   Antwort mit Quellenangaben (Dokument + Seite) und getrennt markiertem Allgemeinwissen. Kostenbremse und Prompt-Caching geplant.
 - **Phase 4 – Lernwerkzeuge:** Zusammenfassungen, Karteikarten, Abfragen.

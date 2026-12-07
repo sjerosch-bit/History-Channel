@@ -45,7 +45,7 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
                   <span className="list-row__text">
                     <span className="manage-row__name">{s.name} <span className="muted small">· {s.shortName}</span></span>
                     <span className="small muted">
-                      {[s.level !== "none" ? LEVELS[s.level] : null, s.examNumber ? `${s.examNumber}. Prüfungsfach` : null, `${s.topicCount} Themen`, s.teacher || null]
+                      {[s.level !== "none" ? LEVELS[s.level] : null, s.examNumber ? `${s.examNumber}. Prüfungsfach` : null, `${s.topicCount} Themen`, s.documentCount ? `${s.documentCount} Unterlagen` : null, s.teacher || null]
                         .filter(Boolean).join(" · ")}
                     </span>
                   </span>
@@ -93,7 +93,7 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
                   <SubjectBadge color={s.color} icon={s.icon} size={40} />
                   <span className="list-row__text">
                     <span className="manage-row__name">{s.name}</span>
-                    <span className="small muted">{s.topicCount} Themen · archiviert</span>
+                    <span className="small muted">{s.topicCount} Themen · {s.documentCount} Unterlagen · archiviert</span>
                   </span>
                 </Link>
                 <div className="manage-row__actions">
@@ -104,7 +104,7 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
                   </form>
                   <form action={deleteSubjectAction}>
                     <input type="hidden" name="id" value={s.id} />
-                    <ConfirmSubmit className="icon-btn icon-btn--danger" label={`${s.name} endgültig löschen`} message={`„${s.name}“ mit allen ${s.topicCount} Themen endgültig löschen? Das kann nicht rückgängig gemacht werden.`}>
+                    <ConfirmSubmit className="icon-btn icon-btn--danger" label={`${s.name} endgültig löschen`} message={`„${s.name}“ mit allen ${s.topicCount} Themen und ${s.documentCount} Unterlagen endgültig löschen? Das kann nicht rückgängig gemacht werden.`}>
                       <Icon name="trash" size={18} />
                     </ConfirmSubmit>
                   </form>

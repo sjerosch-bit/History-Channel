@@ -74,8 +74,15 @@ export async function setTopicStatus(db: Client, id: string, status: TopicStatus
   await db.execute({ sql: "UPDATE topics SET status = ?, updated_at = ? WHERE id = ?", args: [status, now(), id] });
 }
 
+/** Löscht das Thema; zugeordnete Dokumente bleiben im Fach erhalten (ohne Thema). */
 export async function deleteTopic(db: Client, id: string): Promise<void> {
-  await db.execute({ sql: "DELETE FROM topics WHERE id = ?", args: [id] });
+  await db.batch(
+    [
+      { sql: "UPDATE documents SET topic_id = NULL WHERE topic_id = ?", args: [id] },
+      { sql: "DELETE FROM topics WHERE id = ?", args: [id] },
+    ],
+    "write",
+  );
 }
 
 /** Zuletzt bearbeitete Themen aktiver Fächer. */

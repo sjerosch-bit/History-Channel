@@ -4,11 +4,16 @@ import { logoutAction } from "@/lib/actions/auth";
 import { getDb, databaseMode } from "@/lib/db/client";
 import { FEATURES } from "@/lib/features";
 import { getSettings } from "@/lib/repositories/settings";
+import { documentStats } from "@/lib/repositories/documents";
+import { formatBytes } from "@/lib/documents-catalog";
+import { storageStatus } from "@/lib/storage";
 
 export const metadata = { title: "Einstellungen" };
 
 export default async function SettingsPage() {
-  const settings = await getSettings(await getDb());
+  const db = await getDb();
+  const [settings, docStats] = await Promise.all([getSettings(db), documentStats(db)]);
+  const storage = storageStatus();
   const mode = databaseMode();
   // Nur prüfen, ob ein Schlüssel hinterlegt ist – es findet kein API-Aufruf statt (keine Kosten).
   const claudeKeySet = !!process.env.ANTHROPIC_API_KEY;
@@ -30,6 +35,13 @@ export default async function SettingsPage() {
           <li className="list-row list-row--static">
             <span className="list-row__text"><span>Datenspeicher</span><span className="small muted">{mode === "local-file" ? "Lokale SQLite-Datei (data/mybrain.db)" : "Cloud-Datenbank (libSQL/Turso)"}</span></span>
             <span className="pill pill--done">Verbunden</span>
+          </li>
+          <li className="list-row list-row--static">
+            <span className="list-row__text">
+              <span>Dateispeicher</span>
+              <span className="small muted">{storage.label} · {docStats.count} Dateien, {formatBytes(docStats.bytes)}{!storage.ready && ` · ${storage.problem}`}</span>
+            </span>
+            <span className={`pill ${storage.ready ? "pill--done" : "pill--planned"}`}>{storage.ready ? "Bereit" : "Nicht eingerichtet"}</span>
           </li>
           <li className="list-row list-row--static">
             <span className="list-row__text"><span>Claude API</span><span className="small muted">Schlüssel liegt nur auf dem Server. Wird erst ab Phase 3 genutzt.</span></span>

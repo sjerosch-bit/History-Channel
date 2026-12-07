@@ -6,6 +6,8 @@ import { getDb } from "../db/client";
 import { requireSession } from "../auth/session";
 import { DEFAULT_SUBJECTS } from "../catalog";
 import * as subjects from "../repositories/subjects";
+import { deleteDocumentRows, documentIdsForSubject } from "../repositories/documents";
+import { storageFor } from "../storage";
 import { DuplicateNameError } from "../repositories/util";
 import { fieldErrors, formToObject, subjectInputSchema } from "../validation";
 import type { FormState } from "./types";
@@ -56,7 +58,12 @@ export async function archiveSubjectAction(fd: FormData): Promise<void> {
 
 export async function deleteSubjectAction(fd: FormData): Promise<void> {
   await requireSession();
-  await subjects.deleteSubject(await getDb(), idFrom(fd));
+  const db = await getDb();
+  const id = idFrom(fd);
+  // Erst Dokumente (inkl. Dateien) entfernen, dann Fach und Themen.
+  const files = await deleteDocumentRows(db, await documentIdsForSubject(db, id));
+  await Promise.all(files.map((f) => storageFor(f.driver).delete(f.key).catch((e) => console.error("Datei konnte nicht gelöscht werden:", f.key, e))));
+  await subjects.deleteSubject(db, id);
   revalidatePath("/", "layout");
   redirect("/faecher");
 }

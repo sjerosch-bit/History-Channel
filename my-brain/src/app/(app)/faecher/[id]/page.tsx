@@ -7,6 +7,10 @@ import { ProgressBar } from "@/components/ProgressBar";
 import { SubjectBadge } from "@/components/SubjectBadge";
 import { TopicForm } from "@/components/TopicForm";
 import { TopicItem } from "@/components/TopicItem";
+import { DocumentRow } from "@/components/DocumentList";
+import { UploadPanel } from "@/components/UploadPanel";
+import { documentCountsByTopic, listDocumentsForSubject } from "@/lib/repositories/documents";
+import { storageStatus } from "@/lib/storage";
 import { archiveSubjectAction } from "@/lib/actions/subjects";
 import { LEVELS, SEMESTERS, SEMESTER_KEYS, SUBJECT_COLORS, type Semester } from "@/lib/catalog";
 import { getDb } from "@/lib/db/client";
@@ -19,12 +23,16 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title: s?.name ?? "Fach" };
 }
 
-export default async function SubjectPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function SubjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ thema?: string }> }) {
   const { id } = await params;
+  const themaFilter = (await searchParams).thema ?? "";
   const db = await getDb();
   const subject = await getSubject(db, id);
   if (!subject) notFound();
-  const topics = await listTopics(db, id);
+  const [topics, documents, docCounts] = await Promise.all([listTopics(db, id), listDocumentsForSubject(db, id), documentCountsByTopic(db, id)]);
+  const storage = storageStatus();
+  const filterTopic = topics.find((t) => t.id === themaFilter);
+  const shownDocs = themaFilter === "ohne" ? documents.filter((d) => !d.topicId) : filterTopic ? documents.filter((d) => d.topicId === filterTopic.id) : documents;
   const done = topics.filter((t) => t.status === "done").length;
   const inProgress = topics.filter((t) => t.status === "in_progress").length;
   const hex = SUBJECT_COLORS[subject.color];
@@ -86,22 +94,44 @@ export default async function SubjectPage({ params }: { params: Promise<{ id: st
               <div key={g.key || "none"} className="topic-group">
                 <h3 className="topic-group__title">{g.label} <span className="muted">· {g.items.length}</span></h3>
                 <ul className="card list topic-list">
-                  {g.items.map((t) => <TopicItem key={t.id} topic={t} />)}
+                  {g.items.map((t) => <TopicItem key={t.id} topic={t} docCount={docCounts.get(t.id) ?? 0} />)}
                 </ul>
               </div>
             ))
           )}
         </section>
 
-        <aside className="section subject-side">
-          <h2 className="h2">Unterlagen &amp; KI</h2>
-          <NotAvailable featureKey="upload" icon="upload">
-            <button className="btn btn--ghost btn--block" disabled aria-disabled="true"><Icon name="upload" size={18} />Dokument hochladen</button>
-          </NotAvailable>
+        <section className="section" id="unterlagen">
+          <div className="section-head">
+            <h2 className="h2">Unterlagen <span className="muted">· {documents.length}</span></h2>
+          </div>
+          <div className="card">
+            <UploadPanel subjectId={id} topics={topics.map((t) => ({ id: t.id, title: t.title }))} storageProblem={storage.ready ? undefined : storage.problem} />
+          </div>
+          {documents.length > 0 && (
+            <nav className="filter-chips" aria-label="Unterlagen nach Thema filtern">
+              <Link href={`/faecher/${id}#unterlagen`} className="chip" aria-current={!themaFilter ? "true" : undefined} scroll={false}>Alle</Link>
+              {topics.filter((t) => docCounts.get(t.id)).map((t) => (
+                <Link key={t.id} href={`/faecher/${id}?thema=${t.id}#unterlagen`} className="chip" aria-current={themaFilter === t.id ? "true" : undefined} scroll={false}>
+                  {t.title} · {docCounts.get(t.id)}
+                </Link>
+              ))}
+              {documents.some((d) => !d.topicId) && (
+                <Link href={`/faecher/${id}?thema=ohne#unterlagen`} className="chip" aria-current={themaFilter === "ohne" ? "true" : undefined} scroll={false}>Ohne Thema</Link>
+              )}
+            </nav>
+          )}
+          {documents.length === 0 ? (
+            <p className="muted small">Noch keine Unterlagen. Lade Skripte, Arbeitsblätter, Folien oder Fotos vom Tafelbild hoch.</p>
+          ) : shownDocs.length === 0 ? (
+            <p className="muted small">Keine Unterlagen für diesen Filter.</p>
+          ) : (
+            <ul className="card list">{shownDocs.map((d) => <DocumentRow key={d.id} d={d} />)}</ul>
+          )}
           <NotAvailable featureKey="ai" icon="sparkles">
             <p className="small muted">Grundprinzip: Deine Unterlagen haben Vorrang. Ergänzungen aus Allgemeinwissen werden klar als solche gekennzeichnet.</p>
           </NotAvailable>
-        </aside>
+        </section>
       </div>
     </div>
   );

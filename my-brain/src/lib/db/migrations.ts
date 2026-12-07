@@ -45,6 +45,40 @@ export const migrations: Migration[] = [
       )`,
     ],
   },
+  {
+    version: 2,
+    name: "dokumente",
+    statements: [
+      `CREATE TABLE IF NOT EXISTS documents (
+        id TEXT PRIMARY KEY,
+        subject_id TEXT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+        topic_id TEXT REFERENCES topics(id) ON DELETE SET NULL,
+        title TEXT NOT NULL,
+        original_name TEXT NOT NULL,
+        mime_type TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        size_bytes INTEGER NOT NULL,
+        storage_driver TEXT NOT NULL,
+        storage_key TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'uploading',
+        text_status TEXT NOT NULL DEFAULT 'pending',
+        text_note TEXT NOT NULL DEFAULT '',
+        page_count INTEGER,
+        char_count INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+      `CREATE INDEX IF NOT EXISTS documents_subject_idx ON documents (subject_id, created_at)`,
+      `CREATE INDEX IF NOT EXISTS documents_topic_idx ON documents (topic_id)`,
+      // Text je Seite/Folie – Grundlage für spätere Quellenangaben („Skript.pdf, S. 3“).
+      `CREATE TABLE IF NOT EXISTS document_pages (
+        document_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+        page_number INTEGER NOT NULL,
+        text TEXT NOT NULL,
+        PRIMARY KEY (document_id, page_number)
+      )`,
+    ],
+  },
 ];
 
 export async function migrate(db: Client): Promise<number[]> {

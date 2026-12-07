@@ -9,12 +9,16 @@ import { FEATURES } from "@/lib/features";
 import { getSettings } from "@/lib/repositories/settings";
 import { listSubjects } from "@/lib/repositories/subjects";
 import { recentTopics } from "@/lib/repositories/topics";
+import { documentStats, recentDocuments } from "@/lib/repositories/documents";
+import { DocumentRow } from "@/components/DocumentList";
 
 export const metadata = { title: "Dashboard" };
 
 export default async function Dashboard() {
   const db = await getDb();
-  const [subjects, recent, settings] = await Promise.all([listSubjects(db), recentTopics(db, 6), getSettings(db)]);
+  const [subjects, recent, settings, docStats, recentDocs] = await Promise.all([
+    listSubjects(db), recentTopics(db, 6), getSettings(db), documentStats(db), recentDocuments(db, 5),
+  ]);
   const totalTopics = subjects.reduce((n, s) => n + s.topicCount, 0);
   const doneTopics = subjects.reduce((n, s) => n + s.doneCount, 0);
   const inProgress = subjects.reduce((n, s) => n + s.inProgressCount, 0);
@@ -51,10 +55,10 @@ export default async function Dashboard() {
             </>
           )}
         </div>
-        <div className="stat">
-          <span className="stat__value">{subjects.length}</span>
-          <span className="stat__label">aktive Fächer</span>
-        </div>
+        <Link href="/unterlagen" className="stat stat--link">
+          <span className="stat__value">{docStats.count}</span>
+          <span className="stat__label">Unterlagen · {subjects.length} Fächer</span>
+        </Link>
         <div className="stat">
           <span className="stat__value">{totalTopics}</span>
           <span className="stat__label">Themen · {inProgress} in Arbeit</span>
@@ -91,6 +95,7 @@ export default async function Dashboard() {
                 <h3 className="subject-card__name">{s.name}</h3>
                 <p className="small muted">
                   {s.topicCount === 0 ? "Noch keine Themen" : `${s.doneCount}/${s.topicCount} Themen gelernt`}
+                  {s.documentCount > 0 && ` · ${s.documentCount} ${s.documentCount === 1 ? "Unterlage" : "Unterlagen"}`}
                   {s.level !== "none" && <span className="sr-only">, {LEVELS[s.level]}</span>}
                 </p>
                 <ProgressBar done={s.doneCount} total={s.topicCount} color={SUBJECT_COLORS[s.color]} />
@@ -124,6 +129,19 @@ export default async function Dashboard() {
         </section>
 
         <section className="section">
+          <div className="section-head">
+            <h2 className="h2">Neue Unterlagen</h2>
+            <Link href="/unterlagen" className="link">Alle</Link>
+          </div>
+          {recentDocs.length === 0 ? (
+            <p className="muted card">Lade auf der Seite eines Fachs deine ersten Unterlagen hoch.</p>
+          ) : (
+            <ul className="card list">{recentDocs.map((d) => <DocumentRow key={d.id} d={d} showSubject />)}</ul>
+          )}
+        </section>
+      </div>
+
+      <section className="section">
           <h2 className="h2">In Vorbereitung</h2>
           <ul className="card list">
             {planned.map((f) => (
@@ -137,8 +155,7 @@ export default async function Dashboard() {
             ))}
           </ul>
           <p className="small muted note">Diese Funktionen sind noch nicht eingebaut und werden in den nächsten Phasen entwickelt.</p>
-        </section>
-      </div>
+      </section>
     </div>
   );
 }

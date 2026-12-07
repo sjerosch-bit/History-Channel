@@ -5,7 +5,7 @@
  */
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
-import { mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,6 +25,8 @@ const ENV = {
   APP_PASSWORD: PASSWORD,
   AUTH_SECRET: "e2e-secret-e2e-secret-e2e-secret-e2e",
   DATABASE_URL: `file:${path.join(OUT, "e2e.db")}`,
+  STORAGE_DRIVER: "local",
+  STORAGE_DIR: path.join(OUT, "uploads"),
   ANTHROPIC_API_KEY: "",
 };
 
@@ -138,10 +140,10 @@ await step("Neues Fach: Validierung (leer, doppelt) und Anlage", async () => {
   await page.getByText("Leistungskurs").waitFor();
 });
 
-await step("Fachseite: nicht integrierte Funktionen deutlich gekennzeichnet", async () => {
+await step("Fachseite: Upload verfügbar, Claude-Funktionen weiter als „noch nicht verfügbar“ markiert", async () => {
   const n = await page.getByText(/Noch nicht verfügbar · geplant für Phase/).count();
-  assert(n === 2, `erwartet 2 Kennzeichnungen, ist ${n}`);
-  assert(await page.locator('button:has-text("Dokument hochladen")').isDisabled(), "Upload-Button nicht deaktiviert");
+  assert(n === 1, `erwartet 1 Kennzeichnung (KI), ist ${n}`);
+  await page.locator(".dropzone").waitFor();
 });
 
 await step("Themen: Validierung, Anlegen, Gruppierung nach Halbjahr", async () => {
@@ -260,6 +262,140 @@ await step("Unbekanntes Fach → Seite „Nicht gefunden“", async () => {
   await page.locator("h1", { hasText: "Nicht gefunden" }).waitFor();
 });
 
+// ── Phase 2: Unterlagen (lokaler Speicher) ──
+const FIX = path.join(ROOT, "tests/fixtures");
+const UPLOADS = path.join(OUT, "uploads");
+const countFiles = () => (existsSync(UPLOADS) ? readdirSync(UPLOADS, { recursive: true }).filter((f) => statSync(path.join(UPLOADS, f)).isFile()).length : 0);
+async function uploadFiles(names, topicLabel) {
+  if (topicLabel) await page.selectOption('select[name="uploadTopic"]', { label: topicLabel });
+  await page.locator('.dropzone input[type="file"]').setInputFiles(names.map((n) => path.join(FIX, n)));
+  // warten, bis keine Datei mehr wartet/hochlädt/verarbeitet wird
+  await page.waitForFunction(() => document.querySelectorAll(".upload__item--waiting, .upload__item--uploading, .upload__item--processing").length === 0 && document.querySelectorAll(".upload__item").length > 0, null, { timeout: 60000 });
+}
+const uploadStatus = (name) => page.locator(".upload__item", { hasText: name }).locator(".upload__status").innerText();
+let pdfDocUrl;
+
+await step("Upload: PDF mit Thema → Text erkannt, Themen-Zähler erscheint", async () => {
+  await page.goto(subjectUrl);
+  await uploadFiles(["weimarer-republik.pdf"], "Weimarer Republik");
+  const st = await uploadStatus("weimarer-republik.pdf");
+  assert(st === "Fertig – Text erkannt", st);
+  await page.locator(".doc-row", { hasText: "weimarer-republik" }).waitFor();
+  await page.locator("li.topic", { hasText: "Weimarer Republik" }).locator(".doc-count", { hasText: "1" }).waitFor();
+});
+
+await step("Upload mehrerer Dateien: PPTX, DOCX, MD, Foto, Scan – ehrliche Status", async () => {
+  await page.goto(subjectUrl);
+  await uploadFiles(["kalter-krieg.pptx", "industrialisierung.docx", "notizen.md", "tafelbild.jpg", "scan.pdf"]);
+  const want = {
+    "kalter-krieg.pptx": "Fertig – Text erkannt",
+    "industrialisierung.docx": "Fertig – Text erkannt",
+    "notizen.md": "Fertig – Text erkannt",
+    "tafelbild.jpg": "Gespeichert – Bild (ohne Texterkennung)",
+    "scan.pdf": "Gespeichert – kein Text erkannt",
+  };
+  for (const [n, w] of Object.entries(want)) {
+    const st = await uploadStatus(n);
+    assert(st === w, `${n}: „${st}“ statt „${w}“`);
+  }
+  await page.reload();
+  assert(await page.locator(".doc-row").count() === 6, "nicht 6 Dokumente in der Liste");
+  assert(countFiles() === 6, `Dateien im Speicher: ${countFiles()}`);
+});
+
+await step("Abgelehnt: Keynote-Datei (mit Export-Hinweis) und umbenannte Fälschung – nichts bleibt liegen", async () => {
+  await page.goto(subjectUrl);
+  await uploadFiles(["vortrag.key", "gefaelscht.pdf"]);
+  assert((await uploadStatus("vortrag.key")).includes("Keynote"), "kein Keynote-Hinweis");
+  assert((await uploadStatus("gefaelscht.pdf")).includes("passt nicht zur Dateiendung"), "Fälschung nicht erkannt");
+  await page.reload();
+  assert(await page.locator(".doc-row").count() === 6, "abgelehnte Datei in der Liste");
+  assert(countFiles() === 6, `Datei liegen geblieben: ${countFiles()}`);
+});
+
+await step("Dokumentseite: Vorschau, Text je Seite, Download liefert Originaldatei", async () => {
+  await page.goto(subjectUrl);
+  await Promise.all([page.waitForURL(/\/dokumente\//), page.locator(".doc-row", { hasText: "weimarer-republik" }).click()]);
+  pdfDocUrl = page.url();
+  await page.getByText("2 Seiten", { exact: true }).waitFor();
+  await page.locator("#seite-2", { hasText: "Stresemann" }).waitFor();
+  assert(await page.locator(".doc-preview iframe").count() === 1, "keine PDF-Vorschau");
+  const id = pdfDocUrl.split("/").pop();
+  const inline = await page.request.get(`${BASE}/api/dokumente/${id}/datei`);
+  assert(inline.headers()["content-type"] === "application/pdf" && inline.headers()["content-disposition"].startsWith("inline"), "Inline-Header falsch");
+  const dl = await page.request.get(`${BASE}/api/dokumente/${id}/datei?download=1`);
+  assert(dl.headers()["content-disposition"].startsWith("attachment"), "Download-Header falsch");
+  assert(Buffer.compare(await dl.body(), readFileSync(path.join(FIX, "weimarer-republik.pdf"))) === 0, "Datei verändert");
+});
+
+await step("Präsentation: Folien in Reihenfolge inkl. Sprechernotizen", async () => {
+  await page.goto(subjectUrl);
+  await Promise.all([page.waitForURL(/\/dokumente\//), page.locator(".doc-row", { hasText: "kalter-krieg" }).click()]);
+  await page.getByText("3 Folien", { exact: true }).waitFor();
+  await page.locator("#seite-2", { hasText: "Kubakrise" }).waitFor();
+  await page.locator("#seite-1", { hasText: "Notizen: Truman-Doktrin" }).waitFor();
+});
+
+await step("Dokument umbenennen und anderem Thema zuordnen; Themenfilter auf Fachseite", async () => {
+  await page.goto(pdfDocUrl);
+  await page.fill('input[name="title"]', "Skript Weimar");
+  await page.selectOption('select[name="topicId"]', { label: "Industrialisierung in Deutschland" });
+  await page.click('form:has(input[name="title"]) button:has-text("Speichern")');
+  await page.getByText("Gespeichert.").waitFor();
+  await page.goto(subjectUrl);
+  await page.locator(".chip", { hasText: "Industrialisierung in Deutschland" }).click();
+  await page.waitForURL(/thema=/);
+  const rows = await page.locator(".doc-row__title").allInnerTexts();
+  assert(rows.length === 1 && rows[0] === "Skript Weimar", `Filter: ${rows}`);
+});
+
+await step("Suche in allen Unterlagen: Treffer mit Seitenangabe und Ausschnitt", async () => {
+  await page.goto(`${BASE}/unterlagen?q=Stresemann`);
+  const hit = page.locator(".doc-row", { hasText: "Skript Weimar" });
+  await hit.waitFor();
+  assert((await hit.locator(".doc-row__snippet").innerText()).startsWith("S. 2:"), "keine Seitenangabe");
+  await page.goto(`${BASE}/unterlagen?q=Kubakrise`);
+  await page.locator(".doc-row", { hasText: "kalter-krieg" }).waitFor();
+  await page.goto(`${BASE}/unterlagen?q=Quantenphysik`);
+  await page.getByText("Keine Treffer").waitFor();
+});
+
+await step("Sicherheit: Datei-Abruf und Upload ohne Login → 401", async () => {
+  const anon = await pwRequest.newContext();
+  const id = pdfDocUrl.split("/").pop();
+  const get = await anon.get(`${BASE}/api/dokumente/${id}/datei`);
+  const put = await anon.put(`${BASE}/api/dokumente/${id}/upload`, { data: "x" });
+  await anon.dispose();
+  assert(get.status() === 401 && put.status() === 401, `GET ${get.status()}, PUT ${put.status()}`);
+});
+
+await step("Dokument löschen entfernt Datei aus dem Speicher", async () => {
+  await page.goto(subjectUrl);
+  await Promise.all([page.waitForURL(/\/dokumente\//), page.locator(".doc-row", { hasText: "notizen" }).click()]);
+  await Promise.all([page.waitForURL(subjectUrl), page.click('button:has-text("Dokument löschen")')]);
+  assert(await page.locator(".doc-row", { hasText: "notizen" }).count() === 0, "noch in Liste");
+  assert(countFiles() === 5, `Dateien: ${countFiles()}`);
+});
+
+await step("Fach mit Unterlagen löschen entfernt auch deren Dateien", async () => {
+  await page.goto(BASE);
+  await Promise.all([page.waitForURL(/\/faecher\/[0-9a-f-]{36}$/), page.locator(".subject-card", { hasText: "Biologie" }).click()]);
+  await uploadFiles(["notizen.md"]);
+  assert(countFiles() === 6, `nach Upload: ${countFiles()}`);
+  await page.goto(`${BASE}/faecher`);
+  await page.click('button[aria-label="Biologie archivieren"]');
+  await page.getByText("Archiv (1)").waitFor();
+  await page.click('button[aria-label="Biologie endgültig löschen"]');
+  await page.getByText("Archiv (0)").waitFor();
+  assert(countFiles() === 5, `nach Löschen: ${countFiles()}`);
+});
+
+await step("Dashboard zeigt Unterlagen-Zahl und neue Unterlagen", async () => {
+  await page.goto(BASE);
+  await page.locator(".stat--link", { hasText: "Unterlagen" }).locator(".stat__value", { hasText: "5" }).waitFor();
+  await page.locator("section", { hasText: "Neue Unterlagen" }).locator(".doc-row").first().waitFor();
+});
+
 // ── Responsive: Desktop, iPad quer/hoch, Smartphone ──
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900, nav: "sidebar" },
@@ -272,7 +408,7 @@ for (const vp of VIEWPORTS) {
     const c = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: !!vp.touch, deviceScaleFactor: 1, storageState: await ctx.storageState() });
     const p = await c.newPage();
     p.on("pageerror", (e) => consoleErrors.push(`${vp.name}: ${e.message}`));
-    for (const [slug, url] of [["dashboard", "/"], ["faecher", "/faecher"], ["fach", subjectUrl.replace(BASE, "")], ["neu", "/faecher/neu"], ["einstellungen", "/einstellungen"]]) {
+    for (const [slug, url] of [["dashboard", "/"], ["faecher", "/faecher"], ["fach", subjectUrl.replace(BASE, "")], ["neu", "/faecher/neu"], ["einstellungen", "/einstellungen"], ["unterlagen", "/unterlagen?q=Krieg"], ["dokument", pdfDocUrl.replace(BASE, "")]]) {
       await p.goto(BASE + url);
       await p.locator("main h1").first().waitFor();
       const info = await p.evaluate(() => {
@@ -324,6 +460,8 @@ await step("Daten bleiben nach Server-Neustart erhalten", async () => {
   await page.goto(subjectUrl);
   await page.locator("li.topic--done", { hasText: "Weimarer Republik" }).waitFor();
   assert(await page.locator("li.topic").count() === 3, "Themenanzahl falsch");
+  const dl = await page.request.get(`${BASE}/api/dokumente/${pdfDocUrl.split("/").pop()}/datei?download=1`);
+  assert(dl.ok() && (await dl.body()).length === statSync(path.join(FIX, "weimarer-republik.pdf")).size, "Datei nach Neustart nicht abrufbar");
 });
 
 await step("Keine Browser-Konsolenfehler", async () => {
@@ -333,7 +471,7 @@ await step("Keine Browser-Konsolenfehler", async () => {
 await step("Kein API-Schlüssel/Server-Geheimnis im Frontend-Bundle", async () => {
   const dir = path.join(ROOT, ".next/static");
   const walk = (d) => readdirSync(d).flatMap((f) => { const p = path.join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
-  const hits = walk(dir).filter((f) => /ANTHROPIC_API_KEY|AUTH_SECRET|APP_PASSWORD|DATABASE_AUTH_TOKEN/.test(readFileSync(f, "utf8")));
+  const hits = walk(dir).filter((f) => /ANTHROPIC_API_KEY|AUTH_SECRET|APP_PASSWORD|DATABASE_AUTH_TOKEN|R2_SECRET_ACCESS_KEY|R2_ACCESS_KEY_ID/.test(readFileSync(f, "utf8")));
   assert(hits.length === 0, hits.join(", "));
 });
 
