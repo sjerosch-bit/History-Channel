@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { feature } from "@/lib/features";
+import { feature, phaseLabel } from "@/lib/features";
 import { Icon } from "./Icon";
 
 /** Deutlich markierter Platzhalter für Funktionen, die noch nicht eingebaut sind. */
@@ -11,7 +11,7 @@ export function NotAvailable({ featureKey, icon, children }: { featureKey: strin
         <span className="not-available__icon"><Icon name={icon} /></span>
         <div>
           <h3>{f.title}</h3>
-          <span className="pill pill--planned">Noch nicht verfügbar · geplant für Phase {f.phase}</span>
+          <span className="pill pill--planned">Noch nicht verfügbar · geplant für {phaseLabel(f)}</span>
         </div>
       </div>
       <p className="muted">{f.description}</p>

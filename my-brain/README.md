@@ -1,12 +1,13 @@
 # MY BRAIN 🧠
 
-Persönliches KI-Lernsystem für Oberstufe und Abitur: Fächer, Themen und (ab Phase 2) Unterlagen an einem Ort,
-später mit Claude als Lernpartner. **Grundprinzip:** Eigene Unterlagen haben Vorrang. Ergänzungen aus Allgemeinwissen
+Persönliches KI-Lernsystem für Oberstufe und Abitur: Fächer, Themen und Unterlagen an einem Ort,
+mit Claude als Lernpartner. **Grundprinzip:** Eigene Unterlagen haben Vorrang. Ergänzungen aus Allgemeinwissen
 werden klar gekennzeichnet.
 
-> **Stand: Phase 2** – Grundlage, Dashboard, Fächer, Themen, Login (Phase 1) sowie Unterlagen: Upload, Zuordnung zu Fach/Thema,
-> Textauslese je Seite/Folie, Suche (Phase 2). Claude-Funktionen und Texterkennung für Scans/Fotos sind **noch nicht eingebaut**
-> und in der App als „noch nicht verfügbar“ markiert.
+> **Stand: Phase 3** – Grundlage, Dashboard, Fächer, Themen, Login (Phase 1), Unterlagen mit Upload, Textauslese und Suche
+> (Phase 2) sowie **„Fragen“: Claude antwortet aus den eigenen Unterlagen mit Quellenangabe** (Phase 3) – automatische
+> Modellwahl Haiku/Sonnet/Opus mit Übersteuern, Monatslimit (Standard 10 $). Texterkennung für Scans/Fotos (OCR) ist
+> **noch nicht eingebaut** („später“) und in der App so markiert.
 
 ## Schnellstart (lokal)
 
@@ -37,7 +38,7 @@ Vorgesehen: **Vercel** (App) + **Turso** (SQLite-kompatible Datenbank) + **Cloud
      ```
 3. Projekt bei Vercel importieren, **Root Directory: `my-brain`**.
 4. Umgebungsvariablen setzen: `APP_PASSWORD`, `AUTH_SECRET`, `DATABASE_URL`, `DATABASE_AUTH_TOKEN`,
-   `STORAGE_DRIVER=r2`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`.
+   `STORAGE_DRIVER=r2`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `ANTHROPIC_API_KEY`.
 5. Deployen. Das Schema migriert sich beim ersten Zugriff selbst (alternativ `npm run db:migrate`).
 
 **So läuft ein Upload:** Die App legt einen Datensatz an und erzeugt eine 15 Minuten gültige, signierte Upload-Adresse
@@ -47,6 +48,23 @@ Danach prüft der Server Größe und Dateisignatur, liest den Text aus und schal
 
 Das Session-Cookie wird hinter HTTPS automatisch als `Secure` gesetzt.
 
+### Claude einrichten (Phase 3)
+1. Auf **console.anthropic.com** anmelden (eigenes Konto, getrennt vom Claude-Pro-Abo) → *Billing*: Guthaben aufladen
+   (Prepaid, z. B. 10 $; *Auto-Reload* aus lassen) → optional unter *Limits* ein Ausgabenlimit setzen.
+2. *API Keys* → *Create Key* → Schlüssel kopieren und **nur** als `ANTHROPIC_API_KEY` in `.env.local` bzw. bei Vercel
+   eintragen (nie ins Frontend, nie in Git). App neu starten / neu deployen.
+3. In MY BRAIN unter *Einstellungen → Claude: Kosten und Monatslimit* das Limit prüfen (Standard 10 $).
+
+**So entsteht eine Antwort:** Haiku ordnet die Frage ein (ganz einfach / einfach / anspruchsvoll) und liefert Suchbegriffe.
+Die Volltextsuche (SQLite FTS5, BM25) holt bis zu 8 passende Seiten/Folien (max. 60 000 Zeichen, lange Texte als Ausschnitt).
+Diese gehen als Dokumente mit aktivierten **Citations** an das gewählte Modell; die Belege (Dokument, Seite, wörtliches Zitat)
+kommen von der API selbst, nicht aus dem Fließtext. Ergänzungen aus Allgemeinwissen beginnen mit „[Allgemeinwissen]“ und
+werden gelb markiert. Bei Sonnet und Opus ist das **serverseitige Ausweichen** aktiv (`fallbacks: "default"`): lehnt das Modell
+eine Frage ab, antwortet ein Ausweichmodell von Anthropic; dessen Preis wird angerechnet.
+
+**Kostenbremse:** Jede Anfrage wird mit Token-Zahlen und Preis protokolliert (`api_usage`). Eine Frage wird nur gestellt,
+wenn das Restbudget des Monats auch den ungünstigsten Fall (volle 16 000 Ausgabe-Tokens) deckt.
+
 ## Befehle
 
 | Befehl | Zweck |
@@ -54,8 +72,8 @@ Das Session-Cookie wird hinter HTTPS automatisch als `Secure` gesetzt.
 | `npm run dev` | Entwicklungsserver |
 | `npm run build` / `npm start` | Produktions-Build / -Server |
 | `npm run lint` | TypeScript-Prüfung |
-| `npm test` | Unit-Tests (Repositories, Auth, Validierung, Datum) |
-| `npm run build && npm run test:e2e` | Browser-Test aller Phase-1-Funktionen inkl. iPad/Desktop/Smartphone |
+| `npm test` | Unit-Tests (Repositories, Auth, Validierung, Datum, Unterlagen, Claude-Logik) |
+| `npm run build && npm run test:e2e` | Browser-Test aller Funktionen inkl. iPad/Desktop/Smartphone; Claude gegen eine nachgebaute API (keine Kosten) |
 | `npm run db:migrate` | Schema manuell migrieren |
 | `python3 scripts/make-fixtures.py` | Testdateien (PDF, PPTX, DOCX, …) neu erzeugen |
 
@@ -71,7 +89,9 @@ src/
       einstellungen/        Name, Abiturdatum, Systemstatus, Funktionsumfang
       unterlagen/           alle Unterlagen + Volltextsuche
       dokumente/[id]/       Dokumentseite: Vorschau, erkannter Text je Seite, Zuordnung
+      fragen/               Frage stellen, Gesprächsliste · [id] Gespräch mit Rückfragen
     api/health/             technischer Statuscheck
+    api/fragen/             Frage → Antwort als NDJSON-Strom (nur mit Login, Schlüssel nur hier)
     api/dokumente/[id]/     upload (nur lokaler Speicher) · datei (Ansehen/Download, nur mit Login)
   components/               UI-Bausteine (AppShell, Formulare, Icons, Platzhalter)
   lib/
@@ -84,22 +104,28 @@ src/
     extract/                Textauslese: PDF (je Seite), PPTX (je Folie + Notizen), DOCX, TXT/MD; Signaturprüfung
     documents-catalog.ts    erlaubte Dateitypen, 50-MB-Grenze, Hinweise (z. B. Keynote → PDF exportieren)
     catalog.ts              Farben, Symbole, Halbjahre, Standardfächer
+    ai/                     Claude: models (Stufen, Preise), router (Einordnung mit Haiku), retrieval (FTS5-Suche),
+                            answer (Anfrage mit Citations, Streaming), budget (Monatslimit), format (Antwortformat, Markdown)
     features.ts             Register: was ist eingebaut, was geplant (steuert die Kennzeichnung in der UI)
 ```
 
 **Leitlinien**
-- Alle Daten und Geheimnisse bleiben auf dem Server. Der Claude-Schlüssel (`ANTHROPIC_API_KEY`) wird ab Phase 3
-  ausschließlich in Server-Code gelesen; der E2E-Test prüft, dass kein Geheimnis im Frontend-Bundle landet.
+- Alle Daten und Geheimnisse bleiben auf dem Server. Der Claude-Schlüssel (`ANTHROPIC_API_KEY`) wird
+  ausschließlich in Server-Code gelesen (`lib/ai/client.ts`, `server-only`); der E2E-Test prüft, dass kein Geheimnis im Frontend-Bundle landet.
 - Schema-Änderungen nur als **neue** Migration am Ende von `lib/db/migrations.ts`.
 - Neue Funktionen zuerst in `lib/features.ts` als `planned` eintragen → sie erscheinen automatisch als „noch nicht verfügbar“.
 
 ### Datenmodell Unterlagen
 `documents` (Fach, optional Thema, Titel, Typ, Größe, Speicherort, Text-Status) und `document_pages` (Text je Seite/Folie).
-Die Seitennummern sind die Grundlage für spätere Quellenangaben („Skript Weimar, S. 2“).
+Die Seitennummern sind die Grundlage der Quellenangaben („Skript Weimar – Seite 2“). `page_index` ist ein FTS5-Volltextindex
+über dieselben Seiten und wird beim Hochladen und Löschen mitgeführt.
 
-### Vorbereitet für spätere Phasen
-- **Phase 3 – Claude:** Route Handler `app/api/ask` (nur Server), Suche in eigenen Unterlagen zuerst,
-  Antwort mit Quellenangaben (Dokument + Seite) und getrennt markiertem Allgemeinwissen. Kostenbremse und Prompt-Caching geplant.
+### Datenmodell Fragen
+`conversations` (optional auf ein Fach beschränkt), `messages` (Frage bzw. Antwort mit Belegen als JSON, Modell, Stufe, Kosten),
+`api_usage` (jeder API-Aufruf mit Tokens und Kosten, Grundlage des Monatslimits). Einstellung `monthly_budget_usd`.
+
+### Später
+- **Texterkennung (OCR)** für Scans und Fotos – vorgemerkt, noch nicht eingebaut.
 - **Phase 4 – Lernwerkzeuge:** Zusammenfassungen, Karteikarten, Abfragen.
 
 ## Datenschutz

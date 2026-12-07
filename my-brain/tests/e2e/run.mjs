@@ -1,9 +1,10 @@
 /**
- * End-to-End-Test von Phase 1 im echten Browser (Chromium/Playwright).
+ * End-to-End-Test (Phasen 1–3) im echten Browser (Chromium/Playwright).
  * Startet den Produktions-Server mit einer frischen Test-Datenbank.
  *   npm run build && npm run test:e2e
  */
 import { spawn } from "node:child_process";
+import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
@@ -27,8 +28,49 @@ const ENV = {
   DATABASE_URL: `file:${path.join(OUT, "e2e.db")}`,
   STORAGE_DRIVER: "local",
   STORAGE_DIR: path.join(OUT, "uploads"),
-  ANTHROPIC_API_KEY: "",
+  // Nachgebaute Anthropic-API (unten) – keine echten Anfragen, keine Kosten.
+  ANTHROPIC_API_KEY: "test-key",
+  ANTHROPIC_BASE_URL: `http://127.0.0.1:${PORT + 2}`,
 };
+
+// ── Nachgebaute Anthropic-API: Einordnung (JSON) und Antwort (SSE mit Belegen) ──
+const mockRequests = [];
+const mock = createServer(async (req, res) => {
+  let raw = "";
+  for await (const c of req) raw += c;
+  const body = JSON.parse(raw || "{}");
+  mockRequests.push({ url: req.url, headers: req.headers, body });
+  const lastUser = body.messages?.at(-1);
+  const text = typeof lastUser?.content === "string" ? lastUser.content : lastUser?.content?.filter((b) => b.type === "text").map((b) => b.text).join("\n") ?? "";
+  const usage = { input_tokens: 1200, output_tokens: 300, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+  if (!body.stream) {
+    // Einordnung: "Wann …" ist ganz einfach, alles andere anspruchsvoll.
+    const easy = /(^|\n)Wann /.test(text) || text.startsWith("Wann");
+    const out = { tier: easy ? "easy" : "complex", search_terms: easy ? ["Weimarer Verfassung", "1919", "Verfassung"] : ["Weimarer Republik", "Krise", "1923"] };
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ id: "msg_r", type: "message", role: "assistant", model: body.model, content: [{ type: "text", text: JSON.stringify(out) }], stop_reason: "end_turn", stop_sequence: null, usage }));
+    return;
+  }
+  const docs = (Array.isArray(lastUser?.content) ? lastUser.content : []).filter((b) => b.type === "document");
+  res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache" });
+  const send = async (type, data) => { res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`); await new Promise((r) => setTimeout(r, 15)); };
+  await send("message_start", { message: { id: "msg_a", type: "message", role: "assistant", model: body.model, content: [], stop_reason: null, stop_sequence: null, usage: { ...usage, output_tokens: 1 } } });
+  let idx = 0;
+  if (docs.length) {
+    const quote = docs[0].source.data.split("\n").find((l) => l.includes("Verfassung")) ?? docs[0].source.data.slice(0, 60);
+    await send("content_block_start", { index: idx, content_block: { type: "text", text: "", citations: [] } });
+    for (const part of ["Laut deinem Skript ", "trat die Verfassung am 11. August 1919 in Kraft."]) await send("content_block_delta", { index: idx, delta: { type: "text_delta", text: part } });
+    await send("content_block_delta", { index: idx, delta: { type: "citations_delta", citation: { type: "char_location", cited_text: quote, document_index: 0, document_title: docs[0].title, start_char_index: 0, end_char_index: quote.length } } });
+    await send("content_block_stop", { index: idx++ });
+  }
+  await send("content_block_start", { index: idx, content_block: { type: "text", text: "", citations: [] } });
+  for (const part of ["\n\n[Allgemeinwissen] Beschlossen wurde sie in Weimar, ", "weil Berlin als zu unruhig galt.\n\n- **Wichtig:** Artikel 48"]) await send("content_block_delta", { index: idx, delta: { type: "text_delta", text: part } });
+  await send("content_block_stop", { index: idx });
+  await send("message_delta", { delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 300 } });
+  await send("message_stop", {});
+  res.end();
+});
+await new Promise((r) => mock.listen(PORT + 2, "127.0.0.1", r));
 
 const results = [];
 let failed = 0;
@@ -140,10 +182,11 @@ await step("Neues Fach: Validierung (leer, doppelt) und Anlage", async () => {
   await page.getByText("Leistungskurs").waitFor();
 });
 
-await step("Fachseite: Upload verfügbar, Claude-Funktionen weiter als „noch nicht verfügbar“ markiert", async () => {
-  const n = await page.getByText(/Noch nicht verfügbar · geplant für Phase/).count();
-  assert(n === 1, `erwartet 1 Kennzeichnung (KI), ist ${n}`);
+await step("Fachseite: Upload verfügbar, Link „Frage zu diesem Fach stellen“, keine Platzhalter mehr", async () => {
+  const n = await page.getByText(/Noch nicht verfügbar/).count();
+  assert(n === 0, `unerwartete Kennzeichnung: ${n}`);
   await page.locator(".dropzone").waitFor();
+  assert((await page.locator(".ask-card").getAttribute("href")).startsWith("/fragen?fach="), "Link fehlt");
 });
 
 await step("Themen: Validierung, Anlegen, Gruppierung nach Halbjahr", async () => {
@@ -250,7 +293,7 @@ await step("Einstellungen: Name + Abiturdatum → Dashboard-Countdown", async ()
   await page.fill('input[name="abiturDate"]', "2027-04-20");
   await page.click('button:has-text("Speichern")');
   await page.getByText("Einstellungen gespeichert.").waitFor();
-  await page.getByText("Nicht eingerichtet").waitFor(); // Claude-Key nicht gesetzt → ehrlich angezeigt
+  await page.locator(".list-row", { hasText: "Claude API" }).getByText("Schlüssel hinterlegt").waitFor();
   await page.goto(BASE);
   await page.locator("h1", { hasText: ", Alex" }).waitFor();
   await page.getByText("Tage bis zum Abitur (20. April 2027)").waitFor();
@@ -396,6 +439,101 @@ await step("Dashboard zeigt Unterlagen-Zahl und neue Unterlagen", async () => {
   await page.locator("section", { hasText: "Neue Unterlagen" }).locator(".doc-row").first().waitFor();
 });
 
+// ── Phase 3: Claude fragen (gegen die nachgebaute API) ──
+let convUrl = "";
+const answerRequests = () => mockRequests.filter((r) => r.body.stream);
+await step("Frage (automatisch → Haiku): Antwort mit Beleg aus dem PDF, Allgemeinwissen markiert", async () => {
+  await page.goto(subjectUrl);
+  await Promise.all([page.waitForURL(/\/fragen\?fach=/), page.click(".ask-card")]);
+  assert(await page.locator('select[name="subjectId"] option:checked').innerText() === "Geschichte LK", "Fach nicht vorausgewählt");
+  await page.fill('textarea[name="question"]', "Wann trat die Weimarer Verfassung in Kraft?");
+  await Promise.all([page.waitForURL(/\/fragen\/[0-9a-f-]{36}$/), page.click('button:has-text("Fragen")')]);
+  convUrl = page.url();
+  const answer = page.locator("article.answer").first();
+  await answer.locator(".sources a", { hasText: "Skript Weimar – Seite 1" }).waitFor();
+  assert(await answer.locator(".answer__body a.cite").count() === 1, "Beleg-Nummer fehlt");
+  assert(await answer.locator(".answer__body .is-general .origin-tag--general").count() >= 1, "Allgemeinwissen nicht markiert");
+  await answer.locator(".origin-tag--docs", { hasText: "Aus deinen Unterlagen (1 Quelle)" }).waitFor();
+  await answer.locator("blockquote", { hasText: "11. August 1919" }).waitFor();
+  const meta = await answer.locator(".answer__meta").innerText();
+  assert(meta.includes("Haiku 5.5") && meta.includes("automatisch gewählt: ganz einfache Frage"), meta);
+  assert(await answer.locator(".answer__body strong", { hasText: "Wichtig:" }).count() === 1, "Fettdruck fehlt");
+  const route = mockRequests.find((r) => !r.body.stream);
+  assert(route.body.model === "claude-haiku-5-5" && route.body.output_config?.format?.type === "json_schema", "Einordnung falsch");
+  const a = answerRequests().at(-1);
+  assert(a.headers["x-api-key"] === "test-key" || a.headers.authorization === "Bearer test-key", "API-Schlüssel nicht serverseitig gesendet");
+  assert(a.body.model === "claude-haiku-5-5" && !a.body.fallbacks, `Modell ${a.body.model}`);
+  const docs = a.body.messages.at(-1).content.filter((b) => b.type === "document");
+  assert(docs.length >= 1 && docs.every((d) => d.citations?.enabled && d.source.type === "text"), "Dokumente ohne Belege");
+  assert(docs.some((d) => d.title === "Skript Weimar – Seite 1") && docs.every((d) => d.context.startsWith("Fach: Geschichte LK")), docs.map((d) => d.title).join());
+  assert(!("temperature" in a.body) && a.body.system.includes("[Allgemeinwissen]"), "Anfrage-Parameter falsch");
+  await page.screenshot({ path: path.join(OUT, "20-antwort-mit-quelle.png"), fullPage: true });
+});
+
+await step("Rückfrage mit Opus von Hand: Verlauf als Klartext, Ausweichmodell aktiv", async () => {
+  await page.selectOption('select[name="model"]', "opus");
+  await page.fill('textarea[name="question"]', "Warum scheiterte die Republik trotzdem?");
+  await page.click('button:has-text("Fragen")');
+  await page.locator("article.answer").nth(1).locator(".answer__meta", { hasText: "von dir gewählt" }).waitFor();
+  assert(await page.locator(".bubble--user").count() === 2, "Fragen fehlen");
+  const a = answerRequests().at(-1);
+  assert(a.body.model === "claude-opus-5-5" && a.body.fallbacks === "default" && a.body.output_config.effort === "high", JSON.stringify({ m: a.body.model, f: a.body.fallbacks }));
+  assert(String(a.headers["anthropic-beta"]).includes("server-side-fallback-2026-07-01"), "Beta-Header fehlt");
+  const [q1, a1] = a.body.messages;
+  assert(a.body.messages.length === 3 && q1.role === "user" && typeof a1.content === "string" && a1.content.includes("1919"), "Verlauf falsch");
+  assert(!a1.content.includes("\uE000"), "Marker im Verlauf");
+});
+
+await step("Beleg-Link öffnet das Dokument an der zitierten Seite", async () => {
+  await Promise.all([page.waitForURL(/\/dokumente\/.+#seite-1$/), page.locator("article.answer").first().locator(".sources a").first().click()]);
+  await page.locator("#seite-1", { hasText: "Verfassung" }).waitFor();
+});
+
+await step("Kosten werden gezählt; Restbudget- und Monatslimit sperren teure bzw. alle Fragen", async () => {
+  await page.goto(`${BASE}/einstellungen`);
+  const kosten = page.locator("#kosten");
+  await kosten.locator(".list-row", { hasText: "Opus 5.5" }).waitFor();
+  await kosten.locator(".list-row", { hasText: "Haiku 5.5" }).waitFor();
+  assert(await kosten.locator(".stat__label", { hasText: "Antworten" }).locator("..").locator(".stat__value").innerText() === "2", "Antwortzahl");
+  // Restbudget 0,05 $: Opus (ungünstigster Fall ~0,40 $) wird abgelehnt, Haiku geht.
+  await kosten.locator('input[name="budget"]').fill("0,05");
+  await kosten.locator('button:has-text("Limit speichern")').click();
+  await kosten.getByText("Limit gespeichert.").waitFor();
+  const before = answerRequests().length;
+  const opus = await page.request.post(`${BASE}/api/fragen`, { data: { question: "Erkläre die Dolchstoßlegende ausführlich.", model: "opus" } });
+  assert(opus.status() === 402 && (await opus.json()).error.includes("Opus-Antwort"), `Opus: ${opus.status()}`);
+  assert(answerRequests().length === before, "Opus-Anfrage trotzdem gesendet");
+  await page.goto(`${BASE}/einstellungen`);
+  await kosten.locator('input[name="budget"]').fill("0");
+  await kosten.locator('button:has-text("Limit speichern")').click();
+  await kosten.getByText("Limit gespeichert.").waitFor();
+  await page.goto(`${BASE}/fragen`);
+  await page.getByText("Monatslimit erreicht").waitFor();
+  assert(await page.locator('textarea[name="question"]').count() === 0, "Eingabe trotz Limit");
+  const blocked = await page.request.post(`${BASE}/api/fragen`, { data: { question: "Test?" } });
+  assert(blocked.status() === 402, `API: ${blocked.status()}`);
+  await page.goto(`${BASE}/einstellungen`);
+  await kosten.locator('input[name="budget"]').fill("10");
+  await kosten.locator('button:has-text("Limit speichern")').click();
+  await kosten.getByText("Limit gespeichert.").waitFor();
+});
+
+await step("Sicherheit: /api/fragen ohne Login → 401, ohne JSON → 415", async () => {
+  const anon = await pwRequest.newContext();
+  const r = await anon.post(`${BASE}/api/fragen`, { data: { question: "Hallo?" } });
+  await anon.dispose();
+  assert(r.status() === 401, `ohne Login: ${r.status()}`);
+  const form = await page.request.post(`${BASE}/api/fragen`, { form: { question: "Hallo?" } });
+  assert(form.status() === 415, `Formular: ${form.status()}`);
+});
+
+await step("Gesprächsliste zeigt Gespräch mit Fach und Fragenzahl", async () => {
+  await page.goto(`${BASE}/fragen`);
+  const row = page.locator(".conv-row", { hasText: "Wann trat die Weimarer Verfassung in Kraft?" });
+  await row.waitFor();
+  assert((await row.innerText()).includes("Geschichte LK · 2 Fragen"), await row.innerText());
+});
+
 // ── Responsive: Desktop, iPad quer/hoch, Smartphone ──
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900, nav: "sidebar" },
@@ -408,7 +546,7 @@ for (const vp of VIEWPORTS) {
     const c = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: !!vp.touch, deviceScaleFactor: 1, storageState: await ctx.storageState() });
     const p = await c.newPage();
     p.on("pageerror", (e) => consoleErrors.push(`${vp.name}: ${e.message}`));
-    for (const [slug, url] of [["dashboard", "/"], ["faecher", "/faecher"], ["fach", subjectUrl.replace(BASE, "")], ["neu", "/faecher/neu"], ["einstellungen", "/einstellungen"], ["unterlagen", "/unterlagen?q=Krieg"], ["dokument", pdfDocUrl.replace(BASE, "")]]) {
+    for (const [slug, url] of [["dashboard", "/"], ["faecher", "/faecher"], ["fach", subjectUrl.replace(BASE, "")], ["neu", "/faecher/neu"], ["einstellungen", "/einstellungen"], ["unterlagen", "/unterlagen?q=Krieg"], ["dokument", pdfDocUrl.replace(BASE, "")], ["fragen", "/fragen"], ["gespraech", convUrl.replace(BASE, "")]]) {
       await p.goto(BASE + url);
       await p.locator("main h1").first().waitFor();
       const info = await p.evaluate(() => {
@@ -442,6 +580,9 @@ await step("Dunkelmodus wird unterstützt", async () => {
   const bg = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
   assert(bg === "rgb(12, 12, 16)", `Hintergrund ${bg}`);
   await p.screenshot({ path: path.join(OUT, "dark-dashboard.png") });
+  await p.goto(convUrl);
+  await p.locator("article.answer .sources").first().waitFor();
+  await p.screenshot({ path: path.join(OUT, "dark-antwort.png"), fullPage: true });
   await c.close();
 });
 
@@ -452,16 +593,37 @@ await step("Abmelden beendet die Sitzung", async () => {
   assert(page.url() === `${BASE}/login`, "nach Logout noch Zugriff");
 });
 
-await step("Daten bleiben nach Server-Neustart erhalten", async () => {
-  await stopServer();
-  await startServer();
+await step("Gespräch löschen (mit Rückfrage)", async () => {
   await login(page);
+  await page.goto(convUrl);
+  await Promise.all([page.waitForURL(`${BASE}/fragen`), page.click('button[aria-label="Gespräch löschen"]')]);
+  assert(await page.locator(".conv-row").count() === 0, "Gespräch noch da");
+  // Ein neues Gespräch für den Neustart-Test
+  await page.fill('textarea[name="question"]', "Wann war die Ruhrbesetzung?");
+  await Promise.all([page.waitForURL(/\/fragen\/[0-9a-f-]{36}$/), page.click('button:has-text("Fragen")')]);
+  convUrl = page.url();
+  await page.locator("article.answer").waitFor();
+});
+
+await step("Daten bleiben nach Server-Neustart erhalten; ohne API-Schlüssel ehrlicher Hinweis", async () => {
+  await page.goto("about:blank"); // keine offene Seite, die während des Neustarts nachlädt
+  await stopServer();
+  ENV.ANTHROPIC_API_KEY = "";
+  await startServer();
+  await page.goto(BASE); // Sitzung (Cookie) gilt auch nach dem Neustart
   await page.locator(".subject-card", { hasText: "Geschichte LK" }).waitFor();
   await page.goto(subjectUrl);
   await page.locator("li.topic--done", { hasText: "Weimarer Republik" }).waitFor();
   assert(await page.locator("li.topic").count() === 3, "Themenanzahl falsch");
   const dl = await page.request.get(`${BASE}/api/dokumente/${pdfDocUrl.split("/").pop()}/datei?download=1`);
   assert(dl.ok() && (await dl.body()).length === statSync(path.join(FIX, "weimarer-republik.pdf")).size, "Datei nach Neustart nicht abrufbar");
+  await page.goto(convUrl);
+  await page.locator("article.answer .sources a").first().waitFor();
+  await page.getByText("Claude ist noch nicht eingerichtet").waitFor();
+  const r = await page.request.post(`${BASE}/api/fragen`, { data: { question: "Test?" } });
+  assert(r.status() === 503, `ohne Schlüssel: ${r.status()}`);
+  await page.goto(`${BASE}/einstellungen`);
+  await page.locator(".list-row", { hasText: "Claude API" }).getByText("Nicht eingerichtet").waitFor();
 });
 
 await step("Keine Browser-Konsolenfehler", async () => {
@@ -477,6 +639,7 @@ await step("Kein API-Schlüssel/Server-Geheimnis im Frontend-Bundle", async () =
 
 await browser.close();
 await stopServer();
+mock.close();
 console.log("\n" + results.join("\n"));
 console.log(`\n${results.length - failed}/${results.length} Prüfungen bestanden. Screenshots: tests/e2e/output/`);
 process.exit(failed ? 1 : 0);

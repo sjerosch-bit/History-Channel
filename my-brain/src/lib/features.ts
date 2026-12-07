@@ -6,7 +6,8 @@ export type Feature = {
   key: string;
   title: string;
   description: string;
-  phase: number;
+  /** null = für später vorgemerkt, ohne feste Phase */
+  phase: number | null;
   status: "available" | "planned";
 };
 
@@ -15,10 +16,14 @@ export const FEATURES: Feature[] = [
   { key: "subjects", title: "Fächerverwaltung", description: "Fächer anlegen, bearbeiten, sortieren, archivieren, löschen.", phase: 1, status: "available" },
   { key: "topics", title: "Themen je Fach", description: "Themen pro Halbjahr mit Lernstatus.", phase: 1, status: "available" },
   { key: "upload", title: "Dokumente hochladen", description: "PDFs, Präsentationen, Word- und Textdateien mit Texterkennung; Bilder werden gespeichert. Suche in allen Texten.", phase: 2, status: "available" },
-  { key: "ocr", title: "Texterkennung für Scans und Fotos", description: "Text aus Bildern und gescannten PDFs lesen (über Claude, kostenpflichtig).", phase: 3, status: "planned" },
-  { key: "ai", title: "Claude fragen – mit Quellen", description: "Antworten zuerst aus deinen Unterlagen, Allgemeinwissen klar gekennzeichnet.", phase: 3, status: "planned" },
+  { key: "ai", title: "Claude fragen – mit Quellen", description: "Antworten zuerst aus deinen Unterlagen mit Quellenangabe, Allgemeinwissen klar gekennzeichnet. Automatische Modellwahl (Haiku/Sonnet/Opus) mit Monatslimit.", phase: 3, status: "available" },
+  { key: "ocr", title: "Texterkennung für Scans und Fotos", description: "Text aus Bildern und gescannten PDFs lesen (über Claude, kostenpflichtig).", phase: null, status: "planned" },
   { key: "learn", title: "Lernwerkzeuge", description: "Zusammenfassungen, Karteikarten und Abfragen aus deinen Unterlagen.", phase: 4, status: "planned" },
 ];
+
+export function phaseLabel(f: Feature): string {
+  return f.phase === null ? "später" : `Phase ${f.phase}`;
+}
 
 export function feature(key: string): Feature {
   const f = FEATURES.find((x) => x.key === key);

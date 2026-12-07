@@ -125,6 +125,7 @@ export async function setSubjectArchived(db: Client, id: string, archived: boole
 export async function deleteSubject(db: Client, id: string): Promise<void> {
   await db.batch(
     [
+      { sql: "DELETE FROM page_index WHERE document_id IN (SELECT id FROM documents WHERE subject_id = ?)", args: [id] },
       { sql: "DELETE FROM document_pages WHERE document_id IN (SELECT id FROM documents WHERE subject_id = ?)", args: [id] },
       { sql: "DELETE FROM documents WHERE subject_id = ?", args: [id] },
       { sql: "DELETE FROM topics WHERE subject_id = ?", args: [id] },

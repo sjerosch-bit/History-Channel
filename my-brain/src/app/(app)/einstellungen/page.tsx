@@ -1,8 +1,12 @@
 import { Icon } from "@/components/Icon";
 import { SettingsForm } from "@/components/SettingsForm";
+import { BudgetForm } from "@/components/BudgetForm";
+import { aiConfigured } from "@/lib/ai/client";
+import { monthSpend } from "@/lib/ai/budget";
+import { TIERS, formatUsd, modelName } from "@/lib/ai/models";
 import { logoutAction } from "@/lib/actions/auth";
 import { getDb, databaseMode } from "@/lib/db/client";
-import { FEATURES } from "@/lib/features";
+import { FEATURES, phaseLabel } from "@/lib/features";
 import { getSettings } from "@/lib/repositories/settings";
 import { documentStats } from "@/lib/repositories/documents";
 import { formatBytes } from "@/lib/documents-catalog";
@@ -12,11 +16,12 @@ export const metadata = { title: "Einstellungen" };
 
 export default async function SettingsPage() {
   const db = await getDb();
-  const [settings, docStats] = await Promise.all([getSettings(db), documentStats(db)]);
+  const [settings, docStats, spend] = await Promise.all([getSettings(db), documentStats(db), monthSpend(db)]);
   const storage = storageStatus();
   const mode = databaseMode();
   // Nur prüfen, ob ein Schlüssel hinterlegt ist – es findet kein API-Aufruf statt (keine Kosten).
-  const claudeKeySet = !!process.env.ANTHROPIC_API_KEY;
+  const claudeKeySet = aiConfigured();
+  const monthLabel = new Date(`${spend.month}-15T12:00:00Z`).toLocaleDateString("de-DE", { month: "long", year: "numeric" });
 
   return (
     <div className="page page--narrow">
@@ -28,6 +33,34 @@ export default async function SettingsPage() {
       </header>
 
       <SettingsForm settings={settings} />
+
+      <section className="card form" id="kosten">
+        <h2 className="h3">Claude: Kosten und Monatslimit</h2>
+        <p className="small muted">
+          Abgerechnet wird über dein Guthaben in der Anthropic Console (getrennt vom Claude-Pro-Abo). MY BRAIN zählt jede Anfrage mit und stellt keine neue Frage,
+          wenn das Limit erreicht ist oder eine Antwort es im ungünstigsten Fall überschreiten könnte. Die Beträge sind aus den Token-Zahlen berechnet; maßgeblich ist die Abrechnung in der Console.
+        </p>
+        <div className="stats stats--compact">
+          <div className="stat"><span className="stat__label">{monthLabel}</span><span className="stat__value">{formatUsd(spend.spent)}</span></div>
+          <div className="stat"><span className="stat__label">Noch verfügbar</span><span className="stat__value">{formatUsd(spend.remaining)}</span></div>
+          <div className="stat"><span className="stat__label">Antworten</span><span className="stat__value">{spend.requests}</span></div>
+        </div>
+        {spend.byModel.length > 0 && (
+          <ul className="list status-list">
+            {spend.byModel.map((m) => (
+              <li key={m.model} className="list-row list-row--static">
+                <span className="list-row__text"><span>{modelName(m.model)}</span><span className="small muted">{m.requests} {m.requests === 1 ? "Aufruf" : "Aufrufe"}</span></span>
+                <span>{formatUsd(m.cost)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <BudgetForm budget={spend.budget} />
+        <p className="small muted">
+          Automatische Modellwahl: {TIERS.easy.name} für ganz einfache, {TIERS.simple.name} für wirklich einfache, {TIERS.complex.name} für alle anderen Fragen (im Zweifel {TIERS.complex.name}).
+          Die Einordnung selbst übernimmt {TIERS.easy.name} (Bruchteile eines Cents je Frage). Lehnt Opus oder Sonnet eine Frage ab, beantwortet sie automatisch ein Ausweichmodell von Anthropic.
+        </p>
+      </section>
 
       <section className="card">
         <h2 className="h3">Systemstatus</h2>
@@ -44,7 +77,7 @@ export default async function SettingsPage() {
             <span className={`pill ${storage.ready ? "pill--done" : "pill--planned"}`}>{storage.ready ? "Bereit" : "Nicht eingerichtet"}</span>
           </li>
           <li className="list-row list-row--static">
-            <span className="list-row__text"><span>Claude API</span><span className="small muted">Schlüssel liegt nur auf dem Server. Wird erst ab Phase 3 genutzt.</span></span>
+            <span className="list-row__text"><span>Claude API</span><span className="small muted">Schlüssel liegt nur auf dem Server (ANTHROPIC_API_KEY). Geprüft wird nur, ob er gesetzt ist – ohne API-Aufruf.</span></span>
             <span className={`pill ${claudeKeySet ? "pill--done" : "pill--planned"}`}>{claudeKeySet ? "Schlüssel hinterlegt" : "Nicht eingerichtet"}</span>
           </li>
         </ul>
@@ -57,7 +90,7 @@ export default async function SettingsPage() {
             <li key={f.key} className="list-row list-row--static">
               <span className="list-row__text"><span>{f.title}</span><span className="small muted">{f.description}</span></span>
               <span className={`pill ${f.status === "available" ? "pill--done" : "pill--planned"}`}>
-                {f.status === "available" ? "Verfügbar" : `Geplant · Phase ${f.phase}`}
+                {f.status === "available" ? "Verfügbar" : `Geplant · ${phaseLabel(f)}`}
               </span>
             </li>
           ))}

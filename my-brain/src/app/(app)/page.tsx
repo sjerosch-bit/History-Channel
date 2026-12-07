@@ -5,7 +5,7 @@ import { SubjectBadge } from "@/components/SubjectBadge";
 import { LEVELS, SUBJECT_COLORS, TOPIC_STATUS } from "@/lib/catalog";
 import { daysUntil, formatDateLong, formatToday, greeting } from "@/lib/dates";
 import { getDb } from "@/lib/db/client";
-import { FEATURES } from "@/lib/features";
+import { FEATURES, phaseLabel } from "@/lib/features";
 import { getSettings } from "@/lib/repositories/settings";
 import { listSubjects } from "@/lib/repositories/subjects";
 import { recentTopics } from "@/lib/repositories/topics";
@@ -150,7 +150,7 @@ export default async function Dashboard() {
                   <span>{f.title}</span>
                   <span className="small muted">{f.description}</span>
                 </span>
-                <span className="pill pill--planned">Phase {f.phase}</span>
+                <span className="pill pill--planned">{phaseLabel(f)}</span>
               </li>
             ))}
           </ul>

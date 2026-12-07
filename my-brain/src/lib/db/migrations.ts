@@ -79,6 +79,51 @@ export const migrations: Migration[] = [
       )`,
     ],
   },
+  {
+    version: 3,
+    name: "fragen_quellenindex_kosten",
+    statements: [
+      // Volltextindex über alle Seiten (BM25-Ranking) – findet passende Stellen für Antworten mit Quellen.
+      `CREATE VIRTUAL TABLE IF NOT EXISTS page_index USING fts5(
+        document_id UNINDEXED, page_number UNINDEXED, text, tokenize = 'unicode61 remove_diacritics 2'
+      )`,
+      `INSERT INTO page_index (document_id, page_number, text) SELECT document_id, page_number, text FROM document_pages`,
+      `CREATE TABLE IF NOT EXISTS conversations (
+        id TEXT PRIMARY KEY,
+        subject_id TEXT REFERENCES subjects(id) ON DELETE SET NULL,
+        title TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+      `CREATE TABLE IF NOT EXISTS messages (
+        id TEXT PRIMARY KEY,
+        conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+        role TEXT NOT NULL,
+        content TEXT NOT NULL,
+        answer_json TEXT,
+        tier TEXT,
+        model TEXT,
+        routed INTEGER NOT NULL DEFAULT 0,
+        cost_usd REAL NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      )`,
+      `CREATE INDEX IF NOT EXISTS messages_conv_idx ON messages (conversation_id, created_at)`,
+      // Jeder API-Aufruf mit Kosten – Grundlage für das Monatslimit.
+      `CREATE TABLE IF NOT EXISTS api_usage (
+        id TEXT PRIMARY KEY,
+        created_at TEXT NOT NULL,
+        month TEXT NOT NULL,
+        purpose TEXT NOT NULL,
+        model TEXT NOT NULL,
+        input_tokens INTEGER NOT NULL,
+        output_tokens INTEGER NOT NULL,
+        cache_read_tokens INTEGER NOT NULL DEFAULT 0,
+        cache_write_tokens INTEGER NOT NULL DEFAULT 0,
+        cost_usd REAL NOT NULL
+      )`,
+      `CREATE INDEX IF NOT EXISTS api_usage_month_idx ON api_usage (month)`,
+    ],
+  },
 ];
 
 export async function migrate(db: Client): Promise<number[]> {

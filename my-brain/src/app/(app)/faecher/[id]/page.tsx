@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SubmitButton } from "@/components/ConfirmSubmit";
 import { Icon } from "@/components/Icon";
-import { NotAvailable } from "@/components/NotAvailable";
 import { ProgressBar } from "@/components/ProgressBar";
 import { SubjectBadge } from "@/components/SubjectBadge";
 import { TopicForm } from "@/components/TopicForm";
@@ -128,9 +127,13 @@ export default async function SubjectPage({ params, searchParams }: { params: Pr
           ) : (
             <ul className="card list">{shownDocs.map((d) => <DocumentRow key={d.id} d={d} />)}</ul>
           )}
-          <NotAvailable featureKey="ai" icon="sparkles">
-            <p className="small muted">Grundprinzip: Deine Unterlagen haben Vorrang. Ergänzungen aus Allgemeinwissen werden klar als solche gekennzeichnet.</p>
-          </NotAvailable>
+          <Link href={`/fragen?fach=${id}`} className="card ask-card">
+            <span className="ask-card__icon"><Icon name="sparkles" /></span>
+            <span>
+              <strong>Frage zu diesem Fach stellen</strong>
+              <span className="small muted">Claude antwortet zuerst aus diesen Unterlagen – mit Quellenangabe.</span>
+            </span>
+          </Link>
         </section>
       </div>
     </div>

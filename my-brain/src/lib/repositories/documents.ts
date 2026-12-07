@@ -103,7 +103,11 @@ export async function completeDocument(db: Client, id: string, ex: Extraction): 
   await db.batch(
     [
       { sql: "DELETE FROM document_pages WHERE document_id = ?", args: [id] },
-      ...ex.pages.map((p) => ({ sql: "INSERT INTO document_pages (document_id, page_number, text) VALUES (?, ?, ?)", args: [id, p.page, p.text] })),
+      { sql: "DELETE FROM page_index WHERE document_id = ?", args: [id] },
+      ...ex.pages.flatMap((p) => [
+        { sql: "INSERT INTO document_pages (document_id, page_number, text) VALUES (?, ?, ?)", args: [id, p.page, p.text] },
+        { sql: "INSERT INTO page_index (document_id, page_number, text) VALUES (?, ?, ?)", args: [id, p.page, p.text] },
+      ]),
       {
         sql: "UPDATE documents SET status = 'ready', text_status = ?, text_note = ?, page_count = ?, char_count = ?, updated_at = ? WHERE id = ?",
         args: [ex.status, ex.note, ex.pageCount, chars, now(), id],
@@ -213,6 +217,7 @@ export async function deleteDocumentRows(db: Client, ids: string[]): Promise<{ d
   await db.batch(
     [
       { sql: `DELETE FROM document_pages WHERE document_id IN (${marks})`, args: ids },
+      { sql: `DELETE FROM page_index WHERE document_id IN (${marks})`, args: ids },
       { sql: `DELETE FROM documents WHERE id IN (${marks})`, args: ids },
     ],
     "write",
