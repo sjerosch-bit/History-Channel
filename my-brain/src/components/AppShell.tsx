@@ -10,13 +10,13 @@ import { SubjectBadge } from "./SubjectBadge";
 
 export type NavSubject = { id: string; name: string; color: SubjectColor; icon: string };
 
-const NAV = [
+const NAV: { href: string; label: string; icon: string; short?: string }[] = [
   { href: "/", label: "Dashboard", icon: "home" },
   { href: "/faecher", label: "Fächer", icon: "grid" },
   { href: "/fragen", label: "Fragen", icon: "sparkles" },
   { href: "/lernen", label: "Lernen", icon: "book" },
   { href: "/unterlagen", label: "Unterlagen", icon: "folder" },
-  { href: "/einstellungen", label: "Einstellungen", icon: "settings" },
+  { href: "/einstellungen", label: "Einstellungen", short: "Optionen", icon: "settings" },
 ];
 
 function isActive(pathname: string, href: string) {
@@ -75,7 +75,12 @@ export function AppShell({ subjects, children }: { subjects: NavSubject[]; child
         {NAV.map((n) => (
           <Link key={n.href} href={n.href} className="tab" aria-current={isActive(pathname, n.href) ? "page" : undefined}>
             <Icon name={n.icon} size={22} />
-            <span>{n.label}</span>
+            {n.short ? (
+              <>
+                <span className="tab__long">{n.label}</span>
+                <span className="tab__short" aria-hidden="true">{n.short}</span>
+              </>
+            ) : <span>{n.label}</span>}
           </Link>
         ))}
       </nav>

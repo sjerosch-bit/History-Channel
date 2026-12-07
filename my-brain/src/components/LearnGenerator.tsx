@@ -105,7 +105,7 @@ export function LearnGenerator({
           ))}
         </div>
         <p className="small muted">{k.hint}</p>
-        <div className="form-row form-row--3">
+        <div className={`form-row ${kind === "summary" ? "form-row--2" : "form-row--3"}`}>
           <label className="field">
             <span className="field__label">Grundlage</span>
             <select name="scope" value={scope} onChange={(e) => setScope(e.target.value)} disabled={busy}>
@@ -129,7 +129,7 @@ export function LearnGenerator({
                 {[5, 10, 15, 20, 30].map((n) => <option key={n} value={n}>{n}</option>)}
               </select>
             </label>
-          ) : <span />}
+          ) : null}
           <label className="field">
             <span className="field__label">Modell</span>
             <select name="model" value={model} onChange={(e) => setModel(e.target.value as ModelChoice)} disabled={busy}>

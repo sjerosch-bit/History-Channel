@@ -277,7 +277,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 .subject-hero { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
 .subject-hero__text { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 10px; }
 .subject-hero__desc { margin: 0; max-width: 65ch; }
-.subject-hero__actions { display: flex; gap: 8px; }
+.subject-hero__actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .subject-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
 @media (max-width: 1180px) { .subject-layout { grid-template-columns: 1fr; } }
@@ -522,4 +522,12 @@ a.cite:hover { background: var(--accent); color: #fff; }
 @media (max-width: 600px) {
   .segmented { grid-template-columns: 1fr; }
   .flashcard { padding: 20px; }
+}
+.tab { min-width: 0; }
+.tab > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab__short { display: none; }
+@media (max-width: 520px) {
+  .tab { font-size: 0.66rem; }
+  .tab__long { display: none; }
+  .tab__short { display: inline; }
 }

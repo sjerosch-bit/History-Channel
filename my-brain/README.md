@@ -4,9 +4,10 @@ Persönliches KI-Lernsystem für Oberstufe und Abitur: Fächer, Themen und Unter
 mit Claude als Lernpartner. **Grundprinzip:** Eigene Unterlagen haben Vorrang. Ergänzungen aus Allgemeinwissen
 werden klar gekennzeichnet.
 
-> **Stand: Phase 3** – Grundlage, Dashboard, Fächer, Themen, Login (Phase 1), Unterlagen mit Upload, Textauslese und Suche
-> (Phase 2) sowie **„Fragen“: Claude antwortet aus den eigenen Unterlagen mit Quellenangabe** (Phase 3) – automatische
-> Modellwahl Haiku/Sonnet/Opus mit Übersteuern, Monatslimit (Standard 10 $). Texterkennung für Scans/Fotos (OCR) ist
+> **Stand: Phase 4** – Grundlage, Dashboard, Fächer, Themen, Login (Phase 1), Unterlagen mit Upload, Textauslese und Suche
+> (Phase 2), **„Fragen“: Claude antwortet aus den eigenen Unterlagen mit Quellenangabe** (Phase 3) – automatische
+> Modellwahl Haiku/Sonnet/Opus mit Übersteuern, Monatslimit (Standard 10 $) – und **„Lernen“**: Lernzettel, Karteikarten
+> mit Lernkartei und Abfragen aus den Unterlagen (Phase 4). Texterkennung für Scans/Fotos (OCR) ist
 > **noch nicht eingebaut** („später“) und in der App so markiert.
 
 ## Schnellstart (lokal)
@@ -90,8 +91,10 @@ src/
       unterlagen/           alle Unterlagen + Volltextsuche
       dokumente/[id]/       Dokumentseite: Vorschau, erkannter Text je Seite, Zuordnung
       fragen/               Frage stellen, Gesprächsliste · [id] Gespräch mit Rückfragen
+      lernen/               Übersicht · [fachId] Erstellen + Karten · [fachId]/wiederholen · lernzettel/[id] · abfrage/[id]
     api/health/             technischer Statuscheck
     api/fragen/             Frage → Antwort als NDJSON-Strom (nur mit Login, Schlüssel nur hier)
+    api/lernen/             Lernzettel (NDJSON-Strom), Karteikarten und Abfragen (strukturierte Ausgabe, JSON)
     api/dokumente/[id]/     upload (nur lokaler Speicher) · datei (Ansehen/Download, nur mit Login)
   components/               UI-Bausteine (AppShell, Formulare, Icons, Platzhalter)
   lib/
@@ -106,6 +109,7 @@ src/
     catalog.ts              Farben, Symbole, Halbjahre, Standardfächer
     ai/                     Claude: models (Stufen, Preise), router (Einordnung mit Haiku), retrieval (FTS5-Suche),
                             answer (Anfrage mit Citations, Streaming), budget (Monatslimit), format (Antwortformat, Markdown)
+    learn/                  material (Seiten je Dokument/Thema/Fach), generate (Lernzettel, Karten, Abfragen), leitner (Lernkartei)
     features.ts             Register: was ist eingebaut, was geplant (steuert die Kennzeichnung in der UI)
 ```
 
@@ -124,9 +128,15 @@ Die Seitennummern sind die Grundlage der Quellenangaben („Skript Weimar – Se
 `conversations` (optional auf ein Fach beschränkt), `messages` (Frage bzw. Antwort mit Belegen als JSON, Modell, Stufe, Kosten),
 `api_usage` (jeder API-Aufruf mit Tokens und Kosten, Grundlage des Monatslimits). Einstellung `monthly_budget_usd`.
 
+### Datenmodell Lernen
+`summaries` (Lernzettel, Format wie Antworten), `flashcards` (Vorder-/Rückseite, Quelle mit Zitat und Prüfvermerk,
+Fach 1–5 der Lernkartei, nächstes Fälligkeitsdatum), `quizzes` + `quiz_attempts` (Fragen als JSON, Ergebnisse).
+Karteikarten und Abfragen nutzen strukturierte Ausgaben (die keine Citations erlauben): Claude nennt Quellennummer und
+Zitat, der Server prüft das Zitat wörtlich gegen die Quelle und markiert Abweichungen als „Zitat ungeprüft“.
+Lernkartei: gewusst → nächstes Fach (Pausen 1, 2, 5, 10, 21 Tage), nicht gewusst → Fach 1, in derselben Runde noch einmal.
+
 ### Später
 - **Texterkennung (OCR)** für Scans und Fotos – vorgemerkt, noch nicht eingebaut.
-- **Phase 4 – Lernwerkzeuge:** Zusammenfassungen, Karteikarten, Abfragen.
 
 ## Datenschutz
 Die App ist für eine Person gedacht (ein Passwort). `data/` und `.env*` sind von Git ausgeschlossen.

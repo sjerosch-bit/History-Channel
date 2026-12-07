@@ -43,6 +43,24 @@ const mock = createServer(async (req, res) => {
   const lastUser = body.messages?.at(-1);
   const text = typeof lastUser?.content === "string" ? lastUser.content : lastUser?.content?.filter((b) => b.type === "text").map((b) => b.text).join("\n") ?? "";
   const usage = { input_tokens: 1200, output_tokens: 300, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+  const system = String(body.system ?? "");
+  const structured = (obj) => {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ id: "msg_s", type: "message", role: "assistant", model: body.model, content: [{ type: "text", text: JSON.stringify(obj) }], stop_reason: "end_turn", stop_sequence: null, usage: { ...usage, output_tokens: 900 } }));
+  };
+  if (!body.stream && system.includes("Karteikarten")) {
+    return structured({ cards: [
+      { front: "Wann trat die Weimarer Verfassung in Kraft?", back: "Am 11. August 1919.", source: 1, quote: "Die Verfassung trat am 11. August 1919 in Kraft." },
+      { front: "Was regelte Artikel 48?", back: "Notverordnungsrechte des Reichspräsidenten.", source: 1, quote: "Dieses Zitat steht so nicht im Skript" },
+      { front: "Wer war erster Reichspräsident?", back: "Friedrich Ebert.", source: 0, quote: "" },
+    ] });
+  }
+  if (!body.stream && system.includes("Multiple Choice")) {
+    return structured({ questions: [
+      { question: "Wann trat die Verfassung in Kraft?", options: ["1918", "11. August 1919", "1923", "1933"], correct: 1, explanation: "Laut Skript am 11. August 1919.", source: 1, quote: "Die Verfassung trat am 11. August 1919 in Kraft." },
+      { question: "Was geschah 1923?", options: ["Hyperinflation", "Kapp-Putsch", "Weltwirtschaftskrise", "Locarno"], correct: 0, explanation: "1923 war das Krisenjahr.", source: 2, quote: "Krisenjahr 1923: Hyperinflation und Ruhrbesetzung." },
+    ] });
+  }
   if (!body.stream) {
     // Einordnung: "Wann …" ist ganz einfach, alles andere anspruchsvoll.
     const easy = /(^|\n)Wann /.test(text) || text.startsWith("Wann");
@@ -186,7 +204,8 @@ await step("Fachseite: Upload verfügbar, Link „Frage zu diesem Fach stellen�
   const n = await page.getByText(/Noch nicht verfügbar/).count();
   assert(n === 0, `unerwartete Kennzeichnung: ${n}`);
   await page.locator(".dropzone").waitFor();
-  assert((await page.locator(".ask-card").getAttribute("href")).startsWith("/fragen?fach="), "Link fehlt");
+  assert(await page.locator('.ask-card[href^="/fragen?fach="]').count() === 1, "Link Fragen fehlt");
+  assert(await page.locator('.ask-card[href^="/lernen/"]').count() === 1, "Link Lernen fehlt");
 });
 
 await step("Themen: Validierung, Anlegen, Gruppierung nach Halbjahr", async () => {
@@ -444,7 +463,7 @@ let convUrl = "";
 const answerRequests = () => mockRequests.filter((r) => r.body.stream);
 await step("Frage (automatisch → Haiku): Antwort mit Beleg aus dem PDF, Allgemeinwissen markiert", async () => {
   await page.goto(subjectUrl);
-  await Promise.all([page.waitForURL(/\/fragen\?fach=/), page.click(".ask-card")]);
+  await Promise.all([page.waitForURL(/\/fragen\?fach=/), page.click('.ask-card[href^="/fragen"]')]);
   assert(await page.locator('select[name="subjectId"] option:checked').innerText() === "Geschichte LK", "Fach nicht vorausgewählt");
   await page.fill('textarea[name="question"]', "Wann trat die Weimarer Verfassung in Kraft?");
   await Promise.all([page.waitForURL(/\/fragen\/[0-9a-f-]{36}$/), page.click('button:has-text("Fragen")')]);
@@ -534,6 +553,131 @@ await step("Gesprächsliste zeigt Gespräch mit Fach und Fragenzahl", async () =
   assert((await row.innerText()).includes("Geschichte LK · 2 Fragen"), await row.innerText());
 });
 
+// ── Phase 4: Lernen ──
+let learnUrl = "", quizUrl = "", summaryUrl = "";
+await step("Lernzettel aus einem Dokument („Daraus lernen“): Streaming, Belege, Opus automatisch", async () => {
+  await page.goto(pdfDocUrl);
+  await Promise.all([page.waitForURL(/\/lernen\/[0-9a-f-]{36}\?grundlage=d:/), page.click('a:has-text("Daraus lernen")')]);
+  learnUrl = page.url().split("?")[0];
+  assert((await page.locator('select[name="scope"] option:checked').innerText()) === "Skript Weimar", "Dokument nicht vorausgewählt");
+  await Promise.all([page.waitForURL(/\/lernen\/lernzettel\//), page.click('button:has-text("Lernzettel erstellen")')]);
+  summaryUrl = page.url();
+  await page.locator("h1", { hasText: "Lernzettel: Skript Weimar" }).waitFor();
+  await page.locator(".sources a", { hasText: "Skript Weimar – Seite 1" }).waitFor();
+  const a = answerRequests().at(-1);
+  assert(a.body.system.includes("Lernzettel") && a.body.model === "claude-opus-5-5" && a.body.fallbacks === "default", "Anfrage falsch");
+  const docs = a.body.messages[0].content.filter((b) => b.type === "document");
+  assert(docs.length === 2 && docs.every((d) => d.citations.enabled), `Dokumente: ${docs.length}`);
+});
+
+await step("Karteikarten erstellen: Quelle geprüft, ungeprüftes Zitat und Allgemeinwissen markiert", async () => {
+  await page.goto(`${learnUrl}?grundlage=${pdfDocUrl.split("/").pop().replace(/^/, "d:")}`);
+  await page.locator('.segmented__item:has-text("Karteikarten")').click();
+  await page.selectOption('select[name="count"]', "5");
+  await page.click('button:has-text("Karteikarten erstellen")');
+  await page.getByText("3 Karteikarten erstellt").waitFor();
+  await page.getByText("Bei einer Karte wurde das Zitat nicht wörtlich").waitFor();
+  const req = mockRequests.at(-1);
+  assert(req.body.output_config.format.type === "json_schema" && req.body.messages[0].content.includes("[Quelle 1] Skript Weimar – Seite 1"), "Karten-Anfrage falsch");
+  assert(req.body.max_tokens <= 12000, "max_tokens");
+  const items = page.locator(".card-item");
+  await items.nth(2).waitFor();
+  assert(await items.count() === 3, `Karten: ${await items.count()}`);
+  await items.nth(0).locator("summary").click();
+  await items.nth(0).locator(".card-source a", { hasText: "Skript Weimar – Seite 1" }).waitFor();
+  assert(await items.nth(0).getByText("Zitat ungeprüft").count() === 0, "geprüftes Zitat als ungeprüft markiert");
+  await items.nth(1).locator("summary").click();
+  await items.nth(1).getByText("Zitat ungeprüft").waitFor();
+  await items.nth(2).locator("summary").click();
+  await items.nth(2).locator(".origin-tag--general").waitFor();
+});
+
+await step("Eigene Karte anlegen (ohne Claude) und bearbeiten", async () => {
+  const before = mockRequests.length;
+  await page.locator("summary", { hasText: "Eigene Karte anlegen" }).click();
+  await page.locator('.disclosure textarea[name="front"]').fill("Was war der Hitler-Putsch?");
+  await page.locator('.disclosure textarea[name="back"]').fill("Putschversuch in München, November 1923.");
+  await page.click('button:has-text("Karte anlegen")');
+  await page.getByText("Karte angelegt.").waitFor();
+  await page.locator(".card-item", { hasText: "Hitler-Putsch" }).waitFor();
+  const item = page.locator(".card-item", { hasText: "Hitler-Putsch" });
+  await item.locator("summary").click();
+  await item.locator('textarea[name="back"]').fill("Gescheiterter Putsch in München am 9. November 1923.");
+  await item.locator('button:has-text("Speichern")').click();
+  await item.getByText("Gespeichert.").waitFor();
+  assert(mockRequests.length === before, "eigene Karte hat Claude aufgerufen");
+});
+
+await step("Dashboard zeigt fällige Karteikarten", async () => {
+  await page.goto(BASE);
+  await page.locator(".due-banner", { hasText: "Heute fällig: 4 Karteikarten" }).waitFor();
+});
+
+await step("Wiederholen: Antwort zeigen, Gewusst/Nicht gewusst, Nicht-Gewusstes kommt wieder", async () => {
+  await Promise.all([page.waitForURL(/\/wiederholen$/), page.locator(".due-banner .chip").first().click()]);
+  let rounds = 0;
+  while (!(await page.getByText("Runde geschafft!").isVisible())) {
+    await page.click('button:has-text("Antwort zeigen")');
+    await page.locator(".flashcard__back").waitFor();
+    await page.getByRole("button", { name: rounds === 0 ? "Nicht gewusst" : "Gewusst", exact: true }).click();
+    rounds++;
+    if (rounds > 8) throw new Error("Endlosschleife");
+    await page.waitForFunction(() => !document.querySelector(".flashcard__back") || document.body.innerText.includes("Runde geschafft"));
+  }
+  assert(rounds === 5, `Runden: ${rounds}`);
+  await page.getByText("4 gewusst · 1× nicht gewusst").waitFor();
+  await page.goto(learnUrl);
+  await page.getByText("Heute alles wiederholt").waitFor();
+});
+
+await step("Abfrage: erstellen, beantworten mit Erklärung, Ergebnis gespeichert", async () => {
+  await page.locator('.segmented__item:has-text("Abfrage")').click();
+  await Promise.all([page.waitForURL(/\/lernen\/abfrage\//), page.click('button:has-text("Abfrage erstellen")')]);
+  quizUrl = page.url();
+  await page.locator(".quiz__option", { hasText: "11. August 1919" }).click();
+  await page.getByText("Richtig!").waitFor();
+  await page.locator(".quiz__feedback .card-source a", { hasText: "Seite 1" }).waitFor();
+  await page.click('button:has-text("Weiter")');
+  await page.locator(".quiz__option", { hasText: "Kapp-Putsch" }).click();
+  await page.getByText("Leider falsch.").waitFor();
+  await page.click('button:has-text("Auswerten")');
+  await page.getByText("1 von 2 richtig (50 %)").waitFor();
+  await page.goto(quizUrl);
+  await page.getByText("bestes Ergebnis 1/2").waitFor();
+});
+
+await step("Vorauswahl „Immer Opus“ gilt beim Fragen", async () => {
+  await page.goto(`${BASE}/einstellungen`);
+  await page.selectOption('select[name="defaultModel"]', "opus");
+  await page.click('button:has-text("Vorauswahl speichern")');
+  await page.getByText("Vorauswahl gespeichert.").waitFor();
+  await page.goto(`${BASE}/fragen`);
+  assert(await page.locator('select[name="model"]').inputValue() === "opus", "Vorauswahl nicht übernommen");
+  await page.goto(`${BASE}/einstellungen`);
+  await page.selectOption('select[name="defaultModel"]', "auto");
+  await page.click('button:has-text("Vorauswahl speichern")');
+  await page.getByText("Vorauswahl gespeichert.").waitFor();
+});
+
+await step("Sicherheit: /api/lernen ohne Login → 401; Fach ohne Unterlagen → 422", async () => {
+  const anon = await pwRequest.newContext();
+  const r = await anon.post(`${BASE}/api/lernen`, { data: { kind: "cards", subjectId: "x" } });
+  await anon.dispose();
+  assert(r.status() === 401, `ohne Login: ${r.status()}`);
+  await page.goto(`${BASE}/lernen`);
+  await Promise.all([page.waitForURL(/\/lernen\/[0-9a-f-]{36}$/), page.locator(".learn-card", { hasText: "Mathematik" }).click()]);
+  await page.getByText("noch keine Unterlagen mit erkanntem Text").waitFor();
+  const id = page.url().split("/").pop();
+  const e = await page.request.post(`${BASE}/api/lernen`, { data: { kind: "summary", subjectId: id } });
+  assert(e.status() === 422, `leer: ${e.status()}`);
+});
+
+await step("Lernzettel löschen", async () => {
+  await page.goto(summaryUrl);
+  await Promise.all([page.waitForURL(learnUrl), page.click('button[aria-label="Lernzettel löschen"]')]);
+  assert(await page.getByText("Noch keine Lernzettel.").count() === 1, "Lernzettel noch da");
+});
+
 // ── Responsive: Desktop, iPad quer/hoch, Smartphone ──
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900, nav: "sidebar" },
@@ -546,7 +690,7 @@ for (const vp of VIEWPORTS) {
     const c = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: !!vp.touch, deviceScaleFactor: 1, storageState: await ctx.storageState() });
     const p = await c.newPage();
     p.on("pageerror", (e) => consoleErrors.push(`${vp.name}: ${e.message}`));
-    for (const [slug, url] of [["dashboard", "/"], ["faecher", "/faecher"], ["fach", subjectUrl.replace(BASE, "")], ["neu", "/faecher/neu"], ["einstellungen", "/einstellungen"], ["unterlagen", "/unterlagen?q=Krieg"], ["dokument", pdfDocUrl.replace(BASE, "")], ["fragen", "/fragen"], ["gespraech", convUrl.replace(BASE, "")]]) {
+    for (const [slug, url] of [["dashboard", "/"], ["faecher", "/faecher"], ["fach", subjectUrl.replace(BASE, "")], ["neu", "/faecher/neu"], ["einstellungen", "/einstellungen"], ["unterlagen", "/unterlagen?q=Krieg"], ["dokument", pdfDocUrl.replace(BASE, "")], ["fragen", "/fragen"], ["gespraech", convUrl.replace(BASE, "")], ["lernen", "/lernen"], ["lernen-fach", learnUrl.replace(BASE, "")], ["abfrage", quizUrl.replace(BASE, "")]]) {
       await p.goto(BASE + url);
       await p.locator("main h1").first().waitFor();
       const info = await p.evaluate(() => {

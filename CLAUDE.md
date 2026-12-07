@@ -32,4 +32,4 @@
 ## MY BRAIN (separate web app in `my-brain/`)
 - Personal study app (Next.js 16 + libSQL), independent of the video pipeline: own `package.json`, see `my-brain/README.md`.
 - Tests: `npm test` (unit) and `npm run build && npm run test:e2e` (browser) inside `my-brain/`.
-- Phase 3 ("Fragen", Claude with citations) lives in `my-brain/src/lib/ai/`. The E2E test runs Claude against a local mock API (`ANTHROPIC_BASE_URL`); never use a real key in tests.
+- Phase 3 ("Fragen", Claude with citations) lives in `my-brain/src/lib/ai/`, Phase 4 ("Lernen": summaries, flashcards, quizzes) in `my-brain/src/lib/learn/`. The E2E test runs Claude against a local mock API (`ANTHROPIC_BASE_URL`); never use a real key in tests.

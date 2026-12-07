@@ -9,6 +9,8 @@ import { Icon } from "./Icon";
 
 /** Wiederholung fälliger Karten. Nicht gewusste Karten kommen am Ende der Runde noch einmal. */
 export function FlashcardReview({ cards, backHref }: { cards: Flashcard[]; backHref: string }) {
+  // Startliste festhalten: Nach jeder Bewertung lädt die Seite neu und `cards` enthält dann nur noch Fälliges.
+  const [initial] = useState(cards.length);
   const [queue, setQueue] = useState(cards);
   const [shown, setShown] = useState(false);
   const [stats, setStats] = useState({ known: 0, unknown: 0 });
@@ -34,8 +36,8 @@ export function FlashcardReview({ cards, backHref }: { cards: Flashcard[]; backH
     return (
       <div className="card empty">
         <Icon name="check" size={32} />
-        <h2 className="h3">{cards.length === 0 ? "Heute ist nichts fällig" : "Runde geschafft!"}</h2>
-        {cards.length > 0 && <p className="muted">{stats.known} gewusst · {stats.unknown}× nicht gewusst (diese Karten kommen morgen wieder)</p>}
+        <h2 className="h3">{initial === 0 ? "Heute ist nichts fällig" : "Runde geschafft!"}</h2>
+        {initial > 0 && <p className="muted">{stats.known} gewusst · {stats.unknown}× nicht gewusst – Nicht Gewusstes wurde in dieser Runde gleich wiederholt.</p>}
         <Link href={backHref} className="btn btn--primary">Zurück</Link>
       </div>
     );
