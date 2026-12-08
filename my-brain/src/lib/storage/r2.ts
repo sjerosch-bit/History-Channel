@@ -28,7 +28,7 @@ export class R2Storage implements FileStorage {
       // Content-Type mitsignieren: R2 akzeptiert dann nur genau diesen Typ.
       { expiresIn: 15 * 60, signableHeaders: new Set(["content-type"]) },
     );
-    return { url, headers: { "Content-Type": contentType } };
+    return { kind: "put" as const, url, headers: { "Content-Type": contentType } };
   }
 
   async size(key: string) {

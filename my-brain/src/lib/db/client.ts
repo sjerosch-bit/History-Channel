@@ -4,9 +4,13 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { migrate } from "./migrations";
 
-/** Lokal: Datei unter data/. In der Cloud: Turso (libsql://…). */
+/** Lokal: Datei unter data/. In der Cloud: Turso (libsql://…) – auch über die Namen, die die Vercel-Integration setzt. */
 export function databaseUrl(): string {
-  return process.env.DATABASE_URL?.trim() || "file:data/mybrain.db";
+  return process.env.DATABASE_URL?.trim() || process.env.TURSO_DATABASE_URL?.trim() || "file:data/mybrain.db";
+}
+
+export function databaseAuthToken(): string | undefined {
+  return process.env.DATABASE_AUTH_TOKEN?.trim() || process.env.TURSO_AUTH_TOKEN?.trim() || undefined;
 }
 
 export function databaseMode(): "local-file" | "remote" {
@@ -21,7 +25,7 @@ async function open(): Promise<Client> {
     const file = url.slice("file:".length);
     mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
   }
-  const client = createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN || undefined });
+  const client = createClient({ url, authToken: databaseAuthToken() });
   await client.execute("PRAGMA foreign_keys = ON");
   await migrate(client);
   return client;

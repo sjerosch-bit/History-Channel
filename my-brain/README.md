@@ -26,9 +26,27 @@ In Safari über „Teilen → Zum Home-Bildschirm“ lässt sich die App wie ein
 
 ## Cloud-Hosting (kostenlos möglich)
 
-Vorgesehen: **Vercel** (App) + **Turso** (SQLite-kompatible Datenbank) + **Cloudflare R2** (Dateien, 10 GB gratis).
+**Empfohlen: nur ein Vercel-Konto.** App, Datenbank (Turso über den Vercel Marketplace) und Dateien (Vercel Blob, **privat**)
+werden alle im Vercel-Projekt verbunden. Funktioniert auch komplett vom iPad aus.
 
-1. Turso-Datenbank anlegen → URL (`libsql://…`) und Token notieren.
+1. Bei vercel.com mit GitHub anmelden → *Add New → Project* → dieses Repo importieren, **Root Directory: `my-brain`**.
+2. Umgebungsvariablen: `APP_PASSWORD` (dein Login-Passwort), `AUTH_SECRET` (mind. 32 zufällige Zeichen – die Login-Seite
+   zeigt einen frisch erzeugten Wert an, solange keiner gesetzt ist), `ANTHROPIC_API_KEY` (optional, für Fragen/Lernen).
+3. Projekt → *Storage* → **Blob** → Store anlegen, Zugriff **Private** → mit dem Projekt verbinden.
+   Vercel setzt `BLOB_READ_WRITE_TOKEN`; die App wählt dann automatisch Vercel Blob.
+4. Projekt → *Storage* → **Turso** (Marketplace) → Datenbank anlegen → verbinden.
+   Vercel setzt `TURSO_DATABASE_URL` und `TURSO_AUTH_TOKEN`; die App erkennt beide.
+5. *Deployments* → neu bereitstellen (*Redeploy*), damit die neuen Variablen greifen. Das Schema migriert sich beim ersten Zugriff selbst.
+
+**So läuft ein Upload (Blob):** Die App legt einen Datensatz an und erzeugt ein 15 Minuten gültiges Client-Token, das nur
+genau diesen Dateipfad, diesen Dateityp und diese Größe erlaubt. Der Browser lädt die Datei direkt in den privaten Blob-Speicher –
+an Vercels 4,5-MB-Grenze für Anfragen vorbei. Danach prüft der Server Größe und Dateisignatur, liest den Text aus und schaltet das
+Dokument frei. Dateien haben keine öffentliche Adresse: Ansehen/Herunterladen geht nur nach Login über einen 5 Minuten gültigen,
+signierten Link. (Beim Herunterladen von Blob trägt die Datei den bereinigten Speichernamen, Umlaute werden dabei ersetzt.)
+
+### Alternative: Cloudflare R2 + eigenes Turso-Konto
+
+1. Turso-Datenbank anlegen → `DATABASE_URL` (`libsql://…`) und `DATABASE_AUTH_TOKEN`.
 2. **R2 einrichten** (Cloudflare-Dashboard → R2):
    - Bucket anlegen, z. B. `my-brain` (nicht öffentlich machen).
    - *Manage R2 API Tokens* → Token mit **Object Read & Write**, nur für diesen Bucket → Access Key ID + Secret notieren.
@@ -37,15 +55,10 @@ Vorgesehen: **Vercel** (App) + **Turso** (SQLite-kompatible Datenbank) + **Cloud
      [{ "AllowedOrigins": ["https://DEINE-APP.vercel.app", "http://localhost:3000"],
         "AllowedMethods": ["PUT"], "AllowedHeaders": ["content-type"], "MaxAgeSeconds": 3600 }]
      ```
-3. Projekt bei Vercel importieren, **Root Directory: `my-brain`**.
-4. Umgebungsvariablen setzen: `APP_PASSWORD`, `AUTH_SECRET`, `DATABASE_URL`, `DATABASE_AUTH_TOKEN`,
-   `STORAGE_DRIVER=r2`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `ANTHROPIC_API_KEY`.
-5. Deployen. Das Schema migriert sich beim ersten Zugriff selbst (alternativ `npm run db:migrate`).
+3. Bei Vercel zusätzlich setzen: `STORAGE_DRIVER=r2`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`.
 
-**So läuft ein Upload:** Die App legt einen Datensatz an und erzeugt eine 15 Minuten gültige, signierte Upload-Adresse
-(Größe und Dateityp sind mitsigniert). Der Browser lädt die Datei direkt zu R2 – an Vercels 4,5-MB-Grenze für Anfragen vorbei.
-Danach prüft der Server Größe und Dateisignatur, liest den Text aus und schaltet das Dokument frei. Downloads laufen über
-5 Minuten gültige, signierte Links – der Bucket bleibt privat.
+Speicherwahl: `STORAGE_DRIVER` (`local` | `r2` | `blob`) gewinnt; sonst automatisch R2 (wenn `R2_BUCKET` gesetzt), dann Blob
+(wenn `BLOB_READ_WRITE_TOKEN` gesetzt), sonst lokal. Jedes Dokument merkt sich, in welchem Speicher es liegt.
 
 Das Session-Cookie wird hinter HTTPS automatisch als `Secure` gesetzt.
 
@@ -103,7 +116,7 @@ src/
     actions/                Server Actions – prüfen IMMER zuerst die Sitzung
     auth/                   signiertes Sitzungs-Cookie (HMAC-SHA256), Passwortvergleich in konstanter Zeit
     validation.ts           Zod-Schemas für alle Eingaben
-    storage/                Speicher-Adapter: lokal (data/uploads) und Cloudflare R2 (S3-API, signierte URLs)
+    storage/                Speicher-Adapter: lokal (data/uploads), Vercel Blob (privat) und Cloudflare R2 (S3-API, signierte URLs)
     extract/                Textauslese: PDF (je Seite), PPTX (je Folie + Notizen), DOCX, TXT/MD; Signaturprüfung
     documents-catalog.ts    erlaubte Dateitypen, 50-MB-Grenze, Hinweise (z. B. Keynote → PDF exportieren)
     catalog.ts              Farben, Symbole, Halbjahre, Standardfächer

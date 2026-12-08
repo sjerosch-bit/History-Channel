@@ -1,3 +1,4 @@
+import type { StorageDriver } from "../storage/types";
 import type { Client, Row } from "@libsql/client";
 import type { SubjectColor, SubjectIcon } from "../catalog";
 import type { DocumentKind } from "../documents-catalog";
@@ -15,7 +16,7 @@ export type DocumentRecord = {
   mimeType: string;
   kind: DocumentKind;
   sizeBytes: number;
-  storageDriver: "local" | "r2";
+  storageDriver: StorageDriver;
   storageKey: string;
   status: "uploading" | "ready";
   textStatus: TextStatus;
@@ -46,7 +47,7 @@ function toDoc(r: Row): DocumentRecord {
     mimeType: str(r, "mime_type"),
     kind: str(r, "kind") as DocumentKind,
     sizeBytes: num(r, "size_bytes"),
-    storageDriver: str(r, "storage_driver") as "local" | "r2",
+    storageDriver: str(r, "storage_driver") as StorageDriver,
     storageKey: str(r, "storage_key"),
     status: str(r, "status") as "uploading" | "ready",
     textStatus: str(r, "text_status") as TextStatus,
@@ -82,7 +83,7 @@ async function assertTopicBelongs(db: Client, subjectId: string, topicId: string
 
 export async function createPendingDocument(
   db: Client,
-  input: { subjectId: string; topicId: string | null; title: string; originalName: string; mimeType: string; kind: DocumentKind; sizeBytes: number; storageDriver: "local" | "r2" },
+  input: { subjectId: string; topicId: string | null; title: string; originalName: string; mimeType: string; kind: DocumentKind; sizeBytes: number; storageDriver: StorageDriver },
 ): Promise<DocumentRecord> {
   const subj = await db.execute({ sql: "SELECT 1 FROM subjects WHERE id = ?", args: [input.subjectId] });
   if (!subj.rows.length) throw new NotFoundError("Fach nicht gefunden.");
@@ -210,7 +211,7 @@ export async function updateDocumentMeta(db: Client, id: string, input: { title:
 }
 
 /** Löscht Datensätze; gibt die Speicherorte zurück, damit die Dateien entfernt werden können. */
-export async function deleteDocumentRows(db: Client, ids: string[]): Promise<{ driver: "local" | "r2"; key: string }[]> {
+export async function deleteDocumentRows(db: Client, ids: string[]): Promise<{ driver: StorageDriver; key: string }[]> {
   if (!ids.length) return [];
   const marks = ids.map(() => "?").join(",");
   const r = await db.execute({ sql: `SELECT storage_driver, storage_key FROM documents WHERE id IN (${marks})`, args: ids });
@@ -224,7 +225,7 @@ export async function deleteDocumentRows(db: Client, ids: string[]): Promise<{ d
     ],
     "write",
   );
-  return r.rows.map((row) => ({ driver: str(row, "storage_driver") as "local" | "r2", key: str(row, "storage_key") }));
+  return r.rows.map((row) => ({ driver: str(row, "storage_driver") as StorageDriver, key: str(row, "storage_key") }));
 }
 
 export async function documentIdsForSubject(db: Client, subjectId: string): Promise<string[]> {

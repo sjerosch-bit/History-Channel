@@ -1,12 +1,13 @@
 import "server-only";
 import path from "node:path";
 import { LocalStorage } from "./local";
+import { BlobStorage } from "./blob";
 import { R2Storage } from "./r2";
-import type { FileStorage } from "./types";
+import type { FileStorage, StorageDriver } from "./types";
 
 export type StorageStatus =
-  | { ready: true; driver: "local" | "r2"; label: string }
-  | { ready: false; driver: "local" | "r2"; label: string; problem: string };
+  | { ready: true; driver: StorageDriver; label: string }
+  | { ready: false; driver: StorageDriver; label: string; problem: string };
 
 function r2Env() {
   const e = process.env;
@@ -19,14 +20,26 @@ function r2Env() {
   };
 }
 
-function driverName(): "local" | "r2" {
+function blobToken(): string {
+  return process.env.BLOB_READ_WRITE_TOKEN?.trim() ?? "";
+}
+
+/** STORAGE_DRIVER gewinnt; sonst automatisch: R2 (wenn ein Bucket gesetzt ist), dann Vercel Blob, sonst lokal. */
+export function driverName(): StorageDriver {
   const d = process.env.STORAGE_DRIVER?.trim().toLowerCase();
-  if (d === "r2" || d === "local") return d;
-  return process.env.R2_BUCKET ? "r2" : "local";
+  if (d === "r2" || d === "local" || d === "blob") return d;
+  if (process.env.R2_BUCKET?.trim()) return "r2";
+  if (blobToken()) return "blob";
+  return "local";
 }
 
 export function storageStatus(): StorageStatus {
-  if (driverName() === "r2") {
+  const driver = driverName();
+  if (driver === "blob") {
+    if (!blobToken()) return { ready: false, driver, label: "Vercel Blob", problem: "Es fehlt: BLOB_READ_WRITE_TOKEN (Blob-Speicher im Vercel-Projekt verbinden und neu bereitstellen)" };
+    return { ready: true, driver, label: "Vercel Blob (privat)" };
+  }
+  if (driver === "r2") {
     const c = r2Env();
     const missing = [
       !c.endpoint && "R2_ACCOUNT_ID",
@@ -38,7 +51,7 @@ export function storageStatus(): StorageStatus {
     return { ready: true, driver: "r2", label: `Cloudflare R2 (Bucket „${c.bucket}“)` };
   }
   if (process.env.VERCEL) {
-    return { ready: false, driver: "local", label: "Lokaler Speicher", problem: "In der Cloud ist lokaler Speicher nicht dauerhaft – bitte R2 einrichten." };
+    return { ready: false, driver: "local", label: "Lokaler Speicher", problem: "In der Cloud ist lokaler Speicher nicht dauerhaft – bitte Vercel Blob (privat) verbinden." };
   }
   return { ready: true, driver: "local", label: "Lokaler Ordner (data/uploads)" };
 }
@@ -48,12 +61,13 @@ export function localUploadDir(): string {
   return path.resolve(/*turbopackIgnore: true*/ process.env.STORAGE_DIR?.trim() || "data/uploads");
 }
 
-const cache: Partial<Record<"local" | "r2", FileStorage>> = {};
+const cache: Partial<Record<StorageDriver, FileStorage>> = {};
 
 /** Speicher für einen bestimmten Treiber (Dokumente merken sich, wo sie liegen). */
-export function storageFor(driver: "local" | "r2"): FileStorage {
+export function storageFor(driver: StorageDriver): FileStorage {
   if (!cache[driver]) {
-    cache[driver] = driver === "r2" ? new R2Storage(r2Env()) : new LocalStorage(localUploadDir());
+    cache[driver] =
+      driver === "r2" ? new R2Storage(r2Env()) : driver === "blob" ? new BlobStorage(blobToken()) : new LocalStorage(localUploadDir());
   }
   return cache[driver]!;
 }
@@ -65,4 +79,4 @@ export function activeStorage(): FileStorage {
   return storageFor(s.driver);
 }
 
-export type { FileStorage } from "./types";
+export type { FileStorage, StorageDriver } from "./types";

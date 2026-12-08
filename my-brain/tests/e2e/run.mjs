@@ -777,7 +777,7 @@ await step("Keine Browser-Konsolenfehler", async () => {
 await step("Kein API-Schlüssel/Server-Geheimnis im Frontend-Bundle", async () => {
   const dir = path.join(ROOT, ".next/static");
   const walk = (d) => readdirSync(d).flatMap((f) => { const p = path.join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
-  const hits = walk(dir).filter((f) => /ANTHROPIC_API_KEY|AUTH_SECRET|APP_PASSWORD|DATABASE_AUTH_TOKEN|R2_SECRET_ACCESS_KEY|R2_ACCESS_KEY_ID/.test(readFileSync(f, "utf8")));
+  const hits = walk(dir).filter((f) => /ANTHROPIC_API_KEY|AUTH_SECRET|APP_PASSWORD|DATABASE_AUTH_TOKEN|R2_SECRET_ACCESS_KEY|R2_ACCESS_KEY_ID|TURSO_AUTH_TOKEN|vercel_blob_rw_[A-Za-z0-9]/.test(readFileSync(f, "utf8")));
   assert(hits.length === 0, hits.join(", "));
 });
 

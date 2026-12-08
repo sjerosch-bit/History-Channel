@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
 import { authConfig, isLoggedIn } from "@/lib/auth/session";
 import { LoginForm } from "./LoginForm";
@@ -28,6 +29,13 @@ export default async function LoginPage() {
               {!cfg.passwordSet && !cfg.secretSet && " und "}
               {!cfg.secretSet && <code>AUTH_SECRET</code>} (mind. 32 Zeichen). Siehe <code>.env.example</code>.
             </p>
+            {!cfg.secretSet && (
+              <p>
+                Neu erzeugter Zufallswert für <code>AUTH_SECRET</code> (bei jedem Laden ein anderer, wird nirgends gespeichert):
+                <br />
+                <code className="secret-suggestion">{randomBytes(36).toString("base64url")}</code>
+              </p>
+            )}
           </div>
         )}
       </div>

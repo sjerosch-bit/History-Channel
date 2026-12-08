@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { cancelUploadAction, finalizeUploadAction, prepareUploadAction } from "@/lib/actions/documents";
+import type { UploadTarget } from "@/lib/storage/types";
 import { ACCEPT_ATTRIBUTE, checkFile, formatBytes, MAX_UPLOAD_BYTES } from "@/lib/documents-catalog";
 import { Icon } from "./Icon";
 
@@ -21,8 +22,26 @@ const TEXT_MESSAGES: Record<string, string> = {
   not_supported: "Gespeichert – Bild (ohne Texterkennung)",
 };
 
+/** Lädt die Datei zum Speicher, den der Server vorgegeben hat. */
+async function send(target: UploadTarget, file: File, onProgress: (p: number) => void): Promise<void> {
+  if (target.kind === "put") return putXhr(target.url, file, target.headers, onProgress);
+  // Vercel Blob (privat): Bibliothek erst bei Bedarf laden.
+  const { put } = await import("@vercel/blob/client");
+  try {
+    await put(target.pathname, file, {
+      access: "private",
+      token: target.clientToken,
+      contentType: target.contentType,
+      multipart: file.size > 8 * 1024 * 1024,
+      onUploadProgress: (e) => onProgress(e.percentage / 100),
+    });
+  } catch (e) {
+    throw new Error(`Speicher meldet einen Fehler: ${(e as Error).message}`);
+  }
+}
+
 /** PUT mit Fortschrittsanzeige (fetch kann keinen Upload-Fortschritt melden). */
-function put(url: string, file: File, headers: Record<string, string>, onProgress: (p: number) => void): Promise<void> {
+function putXhr(url: string, file: File, headers: Record<string, string>, onProgress: (p: number) => void): Promise<void> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("PUT", url);
@@ -58,7 +77,7 @@ export function UploadPanel({
     const prep = await prepareUploadAction({ subjectId, topicId: topicId || null, name: file.name, size: file.size });
     if (!prep.ok) return update(item.id, { state: "error", message: prep.error });
     try {
-      await put(prep.url, file, prep.headers, (p) => update(item.id, { progress: p }));
+      await send(prep.target, file, (p) => update(item.id, { progress: p }));
     } catch (e) {
       await cancelUploadAction(prep.documentId);
       return update(item.id, { state: "error", message: (e as Error).message });

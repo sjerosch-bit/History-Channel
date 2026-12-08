@@ -17,7 +17,7 @@ export class LocalStorage implements FileStorage {
   }
 
   async uploadTarget({ documentId }: { documentId: string }) {
-    return { url: `/api/dokumente/${documentId}/upload`, headers: {} };
+    return { kind: "put" as const, url: `/api/dokumente/${documentId}/upload`, headers: {} };
   }
 
   async size(key: string) {

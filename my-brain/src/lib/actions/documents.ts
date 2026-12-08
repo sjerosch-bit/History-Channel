@@ -10,11 +10,12 @@ import { extractText, matchesSignature, type Extraction } from "../extract";
 import * as docs from "../repositories/documents";
 import { NotFoundError } from "../repositories/util";
 import { activeStorage, storageFor } from "../storage";
+import type { StorageDriver, UploadTarget } from "../storage/types";
 import { fieldErrors } from "../validation";
 import type { FormState } from "./types";
 
 export type PrepareResult =
-  | { ok: true; documentId: string; url: string; headers: Record<string, string> }
+  | { ok: true; documentId: string; target: UploadTarget }
   | { ok: false; error: string };
 
 const prepareSchema = z.object({
@@ -25,7 +26,7 @@ const prepareSchema = z.object({
 });
 
 /** Entfernt Dateien; Fehler beim Löschen blockieren nie die Datenbank-Aktion. */
-async function removeFiles(files: { driver: "local" | "r2"; key: string }[]) {
+async function removeFiles(files: { driver: StorageDriver; key: string }[]) {
   await Promise.all(files.map((f) => storageFor(f.driver).delete(f.key).catch((e) => console.error("Datei konnte nicht gelöscht werden:", f.key, e))));
 }
 
@@ -51,7 +52,7 @@ export async function prepareUploadAction(input: z.input<typeof prepareSchema>):
       subjectId, topicId, title: titleFromFilename(name), originalName: name, mimeType: check.mime, kind: check.kind, sizeBytes: size, storageDriver: storage.driver,
     });
     const target = await storage.uploadTarget({ documentId: doc.id, key: doc.storageKey, contentType: check.mime, size });
-    return { ok: true, documentId: doc.id, ...target };
+    return { ok: true, documentId: doc.id, target };
   } catch (e) {
     if (e instanceof NotFoundError) return { ok: false, error: e.message };
     throw e;
