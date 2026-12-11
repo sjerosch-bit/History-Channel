@@ -19,8 +19,16 @@ export function databaseMode(): "local-file" | "remote" {
 
 const globalForDb = globalThis as unknown as { __mybrainDb?: Promise<Client> };
 
+/** Klare Meldung statt eines Absturzes beim Anlegen einer Datei auf dem schreibgeschützten Vercel-Server. */
+export class DatabaseSetupError extends Error {}
+
 async function open(): Promise<Client> {
   const url = databaseUrl();
+  if (process.env.VERCEL && url.startsWith("file:")) {
+    throw new DatabaseSetupError(
+      "Keine Cloud-Datenbank verbunden: TURSO_DATABASE_URL (oder DATABASE_URL) fehlt. Turso im Vercel-Projekt unter Storage verbinden und neu bereitstellen.",
+    );
+  }
   if (url.startsWith("file:")) {
     const file = url.slice("file:".length);
     mkdirSync(path.dirname(path.resolve(file)), { recursive: true });

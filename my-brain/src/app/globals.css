@@ -314,6 +314,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 /* Hinweise & Login */
 .notice { border-radius: var(--radius-sm); padding: 14px 16px; }
 .secret-suggestion { display: inline-block; margin-top: 6px; word-break: break-all; user-select: all; -webkit-user-select: all; }
+.setup-check { list-style: none; padding: 0; margin: 12px 0 16px; display: grid; gap: 6px; }
 .notice p { margin: 6px 0 0; }
 .notice--ok { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
 .notice--warn { background: color-mix(in srgb, var(--warn) 14%, transparent); }
