@@ -5,7 +5,8 @@
  */
 export type UploadTarget =
   | { kind: "put"; url: string; headers: Record<string, string> }
-  | { kind: "vercel-blob"; pathname: string; clientToken: string; contentType: string };
+  | { kind: "vercel-blob"; pathname: string; clientToken: string; contentType: string }
+  | { kind: "vercel-blob-presigned"; pathname: string; handleUploadUrl: string; contentType: string };
 
 export type StorageDriver = "local" | "r2" | "blob";
 

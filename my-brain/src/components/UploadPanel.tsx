@@ -26,8 +26,17 @@ const TEXT_MESSAGES: Record<string, string> = {
 async function send(target: UploadTarget, file: File, onProgress: (p: number) => void): Promise<void> {
   if (target.kind === "put") return putXhr(target.url, file, target.headers, onProgress);
   // Vercel Blob (privat): Bibliothek erst bei Bedarf laden.
-  const { put } = await import("@vercel/blob/client");
+  const { put, uploadPresigned } = await import("@vercel/blob/client");
   try {
+    if (target.kind === "vercel-blob-presigned") {
+      await uploadPresigned(target.pathname, file, {
+        access: "private",
+        handleUploadUrl: target.handleUploadUrl,
+        contentType: target.contentType,
+        onUploadProgress: (e) => onProgress(e.percentage / 100),
+      });
+      return;
+    }
     await put(target.pathname, file, {
       access: "private",
       token: target.clientToken,

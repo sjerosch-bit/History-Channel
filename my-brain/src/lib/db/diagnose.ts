@@ -8,7 +8,7 @@ export function configOverview(): { name: string; set: boolean; note?: string }[
     { name: "AUTH_SECRET", set: (process.env.AUTH_SECRET?.length ?? 0) >= 32 },
     { name: "TURSO_DATABASE_URL", set: has("TURSO_DATABASE_URL") || has("DATABASE_URL"), note: "oder DATABASE_URL" },
     { name: "TURSO_AUTH_TOKEN", set: has("TURSO_AUTH_TOKEN") || has("DATABASE_AUTH_TOKEN"), note: "oder DATABASE_AUTH_TOKEN" },
-    { name: "BLOB_READ_WRITE_TOKEN", set: has("BLOB_READ_WRITE_TOKEN") },
+    { name: "BLOB_STORE_ID", set: has("BLOB_STORE_ID") || has("BLOB_READ_WRITE_TOKEN"), note: "oder BLOB_READ_WRITE_TOKEN" },
     { name: "ANTHROPIC_API_KEY", set: has("ANTHROPIC_API_KEY"), note: "optional" },
   ];
 }

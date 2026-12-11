@@ -33,7 +33,9 @@ werden alle im Vercel-Projekt verbunden. Funktioniert auch komplett vom iPad aus
 2. Umgebungsvariablen: `APP_PASSWORD` (dein Login-Passwort), `AUTH_SECRET` (mind. 32 zufällige Zeichen – die Login-Seite
    zeigt einen frisch erzeugten Wert an, solange keiner gesetzt ist), `ANTHROPIC_API_KEY` (optional, für Fragen/Lernen).
 3. Projekt → *Storage* → **Blob** → Store anlegen, Zugriff **Private** → mit dem Projekt verbinden.
-   Vercel setzt `BLOB_READ_WRITE_TOKEN`; die App wählt dann automatisch Vercel Blob.
+   Vercel setzt `BLOB_STORE_ID` (Anmeldung automatisch per OIDC) oder bei älteren Stores `BLOB_READ_WRITE_TOKEN`;
+   die App wählt dann automatisch Vercel Blob. Beim OIDC-Weg holt der Browser die signierte Upload-Adresse über
+   `/api/dokumente/<id>/blob-upload` (nur mit Login, nur für genau diese Datei).
 4. Projekt → *Storage* → **Turso** (Marketplace) → Datenbank anlegen → verbinden.
    Vercel setzt `TURSO_DATABASE_URL` und `TURSO_AUTH_TOKEN`; die App erkennt beide.
 5. *Deployments* → neu bereitstellen (*Redeploy*), damit die neuen Variablen greifen. Das Schema migriert sich beim ersten Zugriff selbst.
@@ -58,7 +60,7 @@ signierten Link. (Beim Herunterladen von Blob trägt die Datei den bereinigten S
 3. Bei Vercel zusätzlich setzen: `STORAGE_DRIVER=r2`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`.
 
 Speicherwahl: `STORAGE_DRIVER` (`local` | `r2` | `blob`) gewinnt; sonst automatisch R2 (wenn `R2_BUCKET` gesetzt), dann Blob
-(wenn `BLOB_READ_WRITE_TOKEN` gesetzt), sonst lokal. Jedes Dokument merkt sich, in welchem Speicher es liegt.
+(wenn `BLOB_STORE_ID` oder `BLOB_READ_WRITE_TOKEN` gesetzt), sonst lokal. Jedes Dokument merkt sich, in welchem Speicher es liegt.
 
 Das Session-Cookie wird hinter HTTPS automatisch als `Secure` gesetzt.
 

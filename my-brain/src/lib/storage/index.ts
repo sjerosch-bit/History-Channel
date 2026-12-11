@@ -24,19 +24,28 @@ function blobToken(): string {
   return process.env.BLOB_READ_WRITE_TOKEN?.trim() ?? "";
 }
 
+/** Neue Vercel-Stores: nur BLOB_STORE_ID, Anmeldung automatisch per OIDC. */
+function blobStoreId(): string {
+  return process.env.BLOB_STORE_ID?.trim() ?? "";
+}
+
+export function blobConfigured(): boolean {
+  return Boolean(blobToken() || blobStoreId());
+}
+
 /** STORAGE_DRIVER gewinnt; sonst automatisch: R2 (wenn ein Bucket gesetzt ist), dann Vercel Blob, sonst lokal. */
 export function driverName(): StorageDriver {
   const d = process.env.STORAGE_DRIVER?.trim().toLowerCase();
   if (d === "r2" || d === "local" || d === "blob") return d;
   if (process.env.R2_BUCKET?.trim()) return "r2";
-  if (blobToken()) return "blob";
+  if (blobConfigured()) return "blob";
   return "local";
 }
 
 export function storageStatus(): StorageStatus {
   const driver = driverName();
   if (driver === "blob") {
-    if (!blobToken()) return { ready: false, driver, label: "Vercel Blob", problem: "Es fehlt: BLOB_READ_WRITE_TOKEN (Blob-Speicher im Vercel-Projekt verbinden und neu bereitstellen)" };
+    if (!blobConfigured()) return { ready: false, driver, label: "Vercel Blob", problem: "Es fehlt: BLOB_STORE_ID oder BLOB_READ_WRITE_TOKEN (Blob-Speicher im Vercel-Projekt verbinden und neu bereitstellen)" };
     return { ready: true, driver, label: "Vercel Blob (privat)" };
   }
   if (driver === "r2") {
@@ -67,7 +76,7 @@ const cache: Partial<Record<StorageDriver, FileStorage>> = {};
 export function storageFor(driver: StorageDriver): FileStorage {
   if (!cache[driver]) {
     cache[driver] =
-      driver === "r2" ? new R2Storage(r2Env()) : driver === "blob" ? new BlobStorage(blobToken()) : new LocalStorage(localUploadDir());
+      driver === "r2" ? new R2Storage(r2Env()) : driver === "blob" ? new BlobStorage(blobToken() || undefined) : new LocalStorage(localUploadDir());
   }
   return cache[driver]!;
 }

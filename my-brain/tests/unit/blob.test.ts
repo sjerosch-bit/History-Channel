@@ -9,7 +9,7 @@ const FAKE = "vercel_blob_rw_teststore123_geheimnisgeheimnis";
 
 const saved = { ...process.env };
 afterEach(() => {
-  for (const k of ["STORAGE_DRIVER", "R2_BUCKET", "BLOB_READ_WRITE_TOKEN", "VERCEL", "DATABASE_URL", "TURSO_DATABASE_URL", "DATABASE_AUTH_TOKEN", "TURSO_AUTH_TOKEN"]) {
+  for (const k of ["STORAGE_DRIVER", "R2_BUCKET", "BLOB_READ_WRITE_TOKEN", "VERCEL", "BLOB_STORE_ID", "DATABASE_URL", "TURSO_DATABASE_URL", "DATABASE_AUTH_TOKEN", "TURSO_AUTH_TOKEN"]) {
     if (saved[k] === undefined) delete process.env[k];
     else process.env[k] = saved[k];
   }
@@ -17,7 +17,7 @@ afterEach(() => {
 
 describe("Vercel-Blob-Adapter", () => {
   it("Upload-Token: nur genau dieser Pfad, Typ und diese Größe, kurz gültig, privat", async () => {
-    const t = await new BlobStorage(FAKE).uploadTarget({ key: "documents/abc/Skript.pdf", contentType: "application/pdf", size: 1234 });
+    const t = await new BlobStorage(FAKE).uploadTarget({ documentId: "abc", key: "documents/abc/Skript.pdf", contentType: "application/pdf", size: 1234 });
     expect(t.kind).toBe("vercel-blob");
     if (t.kind !== "vercel-blob") return;
     expect(t.pathname).toBe("documents/abc/Skript.pdf");
@@ -36,6 +36,22 @@ describe("Vercel-Blob-Adapter", () => {
   });
 });
 
+describe("Vercel Blob über OIDC (so legt Vercel neue Stores an)", () => {
+  it("ohne Lese-/Schreib-Token: Upload-Adresse kommt von der eigenen Route mit Login-Prüfung", async () => {
+    const t = await new BlobStorage().uploadTarget({ documentId: "abc", key: "documents/abc/Skript.pdf", contentType: "application/pdf", size: 1234 });
+    expect(t).toEqual({ kind: "vercel-blob-presigned", pathname: "documents/abc/Skript.pdf", handleUploadUrl: "/api/dokumente/abc/blob-upload", contentType: "application/pdf" });
+  });
+
+  it("BLOB_STORE_ID allein reicht für die automatische Wahl", () => {
+    delete process.env.STORAGE_DRIVER;
+    delete process.env.R2_BUCKET;
+    delete process.env.BLOB_READ_WRITE_TOKEN;
+    process.env.BLOB_STORE_ID = "store_test123";
+    expect(driverName()).toBe("blob");
+    expect(storageStatus()).toMatchObject({ ready: true, label: "Vercel Blob (privat)" });
+  });
+});
+
 describe("Speicherwahl und Datenbank-Variablen", () => {
   it("Blob wird automatisch gewählt, wenn Vercel das Token setzt", () => {
     delete process.env.STORAGE_DRIVER;
@@ -48,6 +64,7 @@ describe("Speicherwahl und Datenbank-Variablen", () => {
   it("STORAGE_DRIVER=blob ohne Token → klarer Hinweis statt Scheinbetrieb", () => {
     process.env.STORAGE_DRIVER = "blob";
     delete process.env.BLOB_READ_WRITE_TOKEN;
+    delete process.env.BLOB_STORE_ID;
     const s = storageStatus();
     expect(s.ready).toBe(false);
     if (!s.ready) expect(s.problem).toContain("BLOB_READ_WRITE_TOKEN");
@@ -64,6 +81,7 @@ describe("Speicherwahl und Datenbank-Variablen", () => {
     delete process.env.STORAGE_DRIVER;
     delete process.env.R2_BUCKET;
     delete process.env.BLOB_READ_WRITE_TOKEN;
+    delete process.env.BLOB_STORE_ID;
     process.env.VERCEL = "1";
     expect(storageStatus().ready).toBe(false);
   });
