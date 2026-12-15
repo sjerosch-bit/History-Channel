@@ -1,4 +1,5 @@
 import "server-only";
+import { databaseAuthToken, databaseUrl } from "./client";
 
 /** Welche Einstellungen sind gesetzt? Nur Namen und ja/nein – nie Werte. */
 export function configOverview(): { name: string; set: boolean; note?: string }[] {
@@ -6,8 +7,8 @@ export function configOverview(): { name: string; set: boolean; note?: string }[
   return [
     { name: "APP_PASSWORD", set: has("APP_PASSWORD") },
     { name: "AUTH_SECRET", set: (process.env.AUTH_SECRET?.length ?? 0) >= 32 },
-    { name: "TURSO_DATABASE_URL", set: has("TURSO_DATABASE_URL") || has("DATABASE_URL"), note: "oder DATABASE_URL" },
-    { name: "TURSO_AUTH_TOKEN", set: has("TURSO_AUTH_TOKEN") || has("DATABASE_AUTH_TOKEN"), note: "oder DATABASE_AUTH_TOKEN" },
+    { name: "TURSO_DATABASE_URL", set: !databaseUrl().startsWith("file:"), note: "oder DATABASE_URL" },
+    { name: "TURSO_AUTH_TOKEN", set: Boolean(databaseAuthToken()), note: "oder DATABASE_AUTH_TOKEN" },
     { name: "BLOB_STORE_ID", set: has("BLOB_STORE_ID") || has("BLOB_READ_WRITE_TOKEN"), note: "oder BLOB_READ_WRITE_TOKEN" },
     { name: "ANTHROPIC_API_KEY", set: has("ANTHROPIC_API_KEY"), note: "optional" },
   ];
@@ -23,4 +24,11 @@ export function safeErrorMessage(e: unknown): string {
   }
   msg = msg.replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, "[verborgen]").replace(/\/\/[^/\s@]+@/g, "//[verborgen]@");
   return msg.slice(0, 600);
+}
+
+/** Namen (nie Werte) aller Variablen, die nach Datenbank oder Speicher aussehen – hilft bei abweichenden Namen. */
+export function relatedVariableNames(): string[] {
+  return Object.keys(process.env)
+    .filter((n) => /TURSO|LIBSQL|DATABASE|POSTGRES|BLOB|KV_|REDIS|STORAGE/.test(n))
+    .sort();
 }

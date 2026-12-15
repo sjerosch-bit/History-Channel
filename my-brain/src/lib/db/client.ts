@@ -6,11 +6,25 @@ import { migrate } from "./migrations";
 
 /** Lokal: Datei unter data/. In der Cloud: Turso (libsql://…) – auch über die Namen, die die Vercel-Integration setzt. */
 export function databaseUrl(): string {
-  return process.env.DATABASE_URL?.trim() || process.env.TURSO_DATABASE_URL?.trim() || "file:data/mybrain.db";
+  return process.env.DATABASE_URL?.trim() || process.env.TURSO_DATABASE_URL?.trim() || prefixedTurso("URL") || "file:data/mybrain.db";
 }
 
 export function databaseAuthToken(): string | undefined {
-  return process.env.DATABASE_AUTH_TOKEN?.trim() || process.env.TURSO_AUTH_TOKEN?.trim() || undefined;
+  return process.env.DATABASE_AUTH_TOKEN?.trim() || process.env.TURSO_AUTH_TOKEN?.trim() || prefixedTurso("TOKEN") || undefined;
+}
+
+/**
+ * Vercel-Integrationen setzen die Variablen manchmal mit Präfix (z. B. STORAGE_TURSO_DATABASE_URL)
+ * oder unter LIBSQL_*. Gesucht wird nur nach Turso-/libSQL-Namen; die URL muss libsql:// sein.
+ */
+export function prefixedTurso(kind: "URL" | "TOKEN"): string | undefined {
+  const keys = Object.keys(process.env).sort();
+  if (kind === "URL") {
+    const k = keys.find((n) => /(TURSO|LIBSQL).*_URL$/.test(n) && /^(libsql|https?|wss?):\/\//.test(process.env[n]?.trim() ?? ""));
+    return k ? process.env[k]!.trim() : undefined;
+  }
+  const k = keys.find((n) => /(TURSO|LIBSQL).*_(AUTH_)?TOKEN$/.test(n) && process.env[n]?.trim());
+  return k ? process.env[k]!.trim() : undefined;
 }
 
 export function databaseMode(): "local-file" | "remote" {

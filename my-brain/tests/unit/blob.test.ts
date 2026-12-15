@@ -9,7 +9,7 @@ const FAKE = "vercel_blob_rw_teststore123_geheimnisgeheimnis";
 
 const saved = { ...process.env };
 afterEach(() => {
-  for (const k of ["STORAGE_DRIVER", "R2_BUCKET", "BLOB_READ_WRITE_TOKEN", "VERCEL", "BLOB_STORE_ID", "DATABASE_URL", "TURSO_DATABASE_URL", "DATABASE_AUTH_TOKEN", "TURSO_AUTH_TOKEN"]) {
+  for (const k of ["STORAGE_DRIVER", "R2_BUCKET", "BLOB_READ_WRITE_TOKEN", "VERCEL", "BLOB_STORE_ID", "DATABASE_URL", "TURSO_DATABASE_URL", "DATABASE_AUTH_TOKEN", "TURSO_AUTH_TOKEN", "STORAGE_TURSO_DATABASE_URL", "STORAGE_TURSO_AUTH_TOKEN"]) {
     if (saved[k] === undefined) delete process.env[k];
     else process.env[k] = saved[k];
   }
@@ -95,5 +95,13 @@ describe("Speicherwahl und Datenbank-Variablen", () => {
     expect(databaseAuthToken()).toBe("tok");
     process.env.DATABASE_URL = "file:x.db";
     expect(databaseUrl()).toBe("file:x.db");
+  });
+
+  it("Turso-Variablen mit Präfix der Vercel-Integration werden auch erkannt", () => {
+    for (const k of ["DATABASE_URL", "DATABASE_AUTH_TOKEN", "TURSO_DATABASE_URL", "TURSO_AUTH_TOKEN"]) delete process.env[k];
+    process.env.STORAGE_TURSO_DATABASE_URL = "libsql://db-prefixed.turso.io";
+    process.env.STORAGE_TURSO_AUTH_TOKEN = "tok2";
+    expect(databaseUrl()).toBe("libsql://db-prefixed.turso.io");
+    expect(databaseAuthToken()).toBe("tok2");
   });
 });

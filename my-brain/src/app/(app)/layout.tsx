@@ -1,7 +1,7 @@
 import { AppShell } from "@/components/AppShell";
 import { requireSession } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
-import { configOverview, safeErrorMessage } from "@/lib/db/diagnose";
+import { configOverview, relatedVariableNames, safeErrorMessage } from "@/lib/db/diagnose";
 import { listSubjects } from "@/lib/repositories/subjects";
 
 // Persönliche Daten: immer pro Anfrage rendern, nie zwischenspeichern.
@@ -38,6 +38,9 @@ function SetupProblem({ message }: { message: string }) {
             </li>
           ))}
         </ul>
+        <p className="small muted">
+          Gefundene Variablennamen zu Datenbank/Speicher: {relatedVariableNames().join(", ") || "keine"}
+        </p>
         <div className="notice notice--warn" role="alert">
           <strong>Fehlermeldung:</strong>
           <p className="secret-suggestion">{message}</p>
