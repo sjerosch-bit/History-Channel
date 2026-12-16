@@ -2,6 +2,8 @@ import { Icon } from "@/components/Icon";
 import { SettingsForm } from "@/components/SettingsForm";
 import { BudgetForm } from "@/components/BudgetForm";
 import { aiConfigured } from "@/lib/ai/client";
+import { PROVIDER_LABEL, aiProvider } from "@/lib/ai/provider";
+import { geminiModel } from "@/lib/ai/gemini";
 import { getDefaultModel, monthSpend } from "@/lib/ai/budget";
 import { DefaultModelForm } from "@/components/BudgetForm";
 import { TIERS, formatUsd, modelName } from "@/lib/ai/models";
@@ -21,7 +23,9 @@ export default async function SettingsPage() {
   const storage = storageStatus();
   const mode = databaseMode();
   // Nur prüfen, ob ein Schlüssel hinterlegt ist – es findet kein API-Aufruf statt (keine Kosten).
-  const claudeKeySet = aiConfigured();
+  const claudeKeySet = Boolean(process.env.ANTHROPIC_API_KEY?.trim());
+  const geminiKeySet = Boolean(process.env.GEMINI_API_KEY?.trim());
+  const provider = aiConfigured() ? aiProvider() : null;
   const monthLabel = new Date(`${spend.month}-15T12:00:00Z`).toLocaleDateString("de-DE", { month: "long", year: "numeric" });
 
   return (
@@ -77,6 +81,17 @@ export default async function SettingsPage() {
               <span className="small muted">{storage.label} · {docStats.count} Dateien, {formatBytes(docStats.bytes)}{!storage.ready && ` · ${storage.problem}`}</span>
             </span>
             <span className={`pill ${storage.ready ? "pill--done" : "pill--planned"}`}>{storage.ready ? "Bereit" : "Nicht eingerichtet"}</span>
+          </li>
+          <li className="list-row list-row--static">
+            <span className="list-row__text">
+              <span>Aktive KI</span>
+              <span className="small muted">{provider ? `${PROVIDER_LABEL[provider]}${provider === "gemini" ? ` (${geminiModel()}, Gratis-Kontingent – Google darf Eingaben verwenden, Tageslimits)` : ""}` : "Keine – GEMINI_API_KEY oder ANTHROPIC_API_KEY fehlt"}. Sind beide Schlüssel gesetzt, wählt AI_PROVIDER (gemini oder anthropic); sonst Claude.</span>
+            </span>
+            <span className={`pill ${provider ? "pill--done" : "pill--planned"}`}>{provider ? PROVIDER_LABEL[provider] : "Nicht eingerichtet"}</span>
+          </li>
+          <li className="list-row list-row--static">
+            <span className="list-row__text"><span>Google Gemini</span><span className="small muted">Kostenlos (Gratis-Kontingent). Schlüssel nur auf dem Server (GEMINI_API_KEY). Geprüft wird nur, ob er gesetzt ist.</span></span>
+            <span className={`pill ${geminiKeySet ? "pill--done" : "pill--planned"}`}>{geminiKeySet ? "Schlüssel hinterlegt" : "Nicht eingerichtet"}</span>
           </li>
           <li className="list-row list-row--static">
             <span className="list-row__text"><span>Claude API</span><span className="small muted">Schlüssel liegt nur auf dem Server (ANTHROPIC_API_KEY). Geprüft wird nur, ob er gesetzt ist – ohne API-Aufruf.</span></span>

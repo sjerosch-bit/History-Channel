@@ -22,7 +22,7 @@ export default async function LearnOverview() {
           <h1 className="h1">Lernen</h1>
         </div>
       </header>
-      <p className="muted page-intro">Lernzettel, Karteikarten und Abfragen – erstellt aus deinen Unterlagen, mit Quellen. Wiederholen kostet nichts; nur das Erstellen mit Claude.</p>
+      <p className="muted page-intro">Lernzettel, Karteikarten und Abfragen – erstellt aus deinen Unterlagen, mit Quellen. Wiederholen kostet nichts; nur das Erstellen mit Claude (mit Gemini im Gratis-Kontingent kostenlos).</p>
       {active.length === 0 ? (
         <div className="card empty"><Icon name="grid" size={32} /><h2 className="h3">Noch keine Fächer</h2><Link href="/faecher" className="btn btn--primary">Fächer anlegen</Link></div>
       ) : (

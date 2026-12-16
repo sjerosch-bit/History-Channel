@@ -138,7 +138,7 @@ export default async function SubjectPage({ params, searchParams }: { params: Pr
             <span className="ask-card__icon"><Icon name="sparkles" /></span>
             <span>
               <strong>Frage zu diesem Fach stellen</strong>
-              <span className="small muted">Claude antwortet zuerst aus diesen Unterlagen – mit Quellenangabe.</span>
+              <span className="small muted">Die KI antwortet zuerst aus diesen Unterlagen – mit Quellenangabe.</span>
             </span>
           </Link>
         </section>

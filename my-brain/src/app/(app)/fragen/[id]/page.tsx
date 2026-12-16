@@ -7,6 +7,7 @@ import { Icon } from "@/components/Icon";
 import { BudgetMeter, SetupHint } from "@/components/AiParts";
 import { deleteConversationAction } from "@/lib/actions/conversations";
 import { aiConfigured } from "@/lib/ai/client";
+import { PROVIDER_LABEL, aiProvider } from "@/lib/ai/provider";
 import { getDefaultModel, monthSpend } from "@/lib/ai/budget";
 import { formatUsd } from "@/lib/ai/models";
 import { getDb } from "@/lib/db/client";
@@ -68,7 +69,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
       ) : spend.remaining <= 0.001 ? (
         <p className="notice notice--warn">Monatslimit erreicht – Rückfragen sind erst wieder möglich, wenn du das Limit in den <Link href="/einstellungen#kosten" className="link">Einstellungen</Link> erhöhst oder ein neuer Monat beginnt.</p>
       ) : (
-        <ChatComposer conversationId={conv.id} fixedScope={scope} defaultModel={defaultModel} />
+        <ChatComposer conversationId={conv.id} fixedScope={scope} defaultModel={defaultModel} aiName={PROVIDER_LABEL[aiProvider() ?? "anthropic"]} />
       )}
       <BudgetMeter spend={spend} />
     </div>

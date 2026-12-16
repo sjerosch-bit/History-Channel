@@ -21,13 +21,14 @@ const MODELS: { value: ModelChoice; label: string }[] = [
 ];
 
 export function LearnGenerator({
-  subjectId, topics, documents, defaultModel, initialScope = "",
+  subjectId, topics, documents, defaultModel, initialScope = "", aiName = "Claude",
 }: {
   subjectId: string;
   topics: { id: string; title: string; docs: number }[];
   documents: { id: string; title: string }[];
   defaultModel: ModelChoice;
   initialScope?: string;
+  aiName?: string;
 }) {
   const router = useRouter();
   const [kind, setKind] = useState<Kind>("summary");
@@ -95,7 +96,7 @@ export function LearnGenerator({
   return (
     <div className="generator-wrap">
       <form className="card form generator" onSubmit={submit}>
-        <h2 className="h3">Mit Claude erstellen</h2>
+        <h2 className="h3">Mit {aiName} erstellen</h2>
         <div className="segmented" role="radiogroup" aria-label="Werkzeug">
           {KINDS.map((x) => (
             <label key={x.value} className="segmented__item">
@@ -130,22 +131,22 @@ export function LearnGenerator({
               </select>
             </label>
           ) : null}
-          <label className="field">
+          {aiName === "Claude" && <label className="field">
             <span className="field__label">Modell</span>
             <select name="model" value={model} onChange={(e) => setModel(e.target.value as ModelChoice)} disabled={busy}>
               {MODELS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
             </select>
-          </label>
+          </label>}
         </div>
         <div className="form-actions">
-          {busy && kind !== "summary" && <span className="small muted generator__busy"><span className="spinner" aria-hidden="true" />Claude arbeitet – das kann bis zu einer Minute dauern …</span>}
+          {busy && kind !== "summary" && <span className="small muted generator__busy"><span className="spinner" aria-hidden="true" />{aiName} arbeitet – das kann bis zu einer Minute dauern …</span>}
           <button type="submit" className="btn btn--primary" disabled={busy}><Icon name="sparkles" size={18} />{busy ? "Wird erstellt …" : `${k.label} erstellen`}</button>
         </div>
         {notice && <p className="notice notice--ok" role="status">{notice}</p>}
         {error && <p className="notice notice--warn" role="alert">{error}</p>}
       </form>
       {live && (live.blocks.length > 0 ? <AnswerView id="live" blocks={live.blocks} sources={live.sources} meta={live.meta} streaming /> : (
-        <div className="answer answer--pending"><span className="spinner" aria-hidden="true" /><span className="muted">Claude liest {live.sources.length} Seiten …</span></div>
+        <div className="answer answer--pending"><span className="spinner" aria-hidden="true" /><span className="muted">{aiName} liest {live.sources.length} Seiten …</span></div>
       ))}
     </div>
   );

@@ -753,6 +753,7 @@ await step("Daten bleiben nach Server-Neustart erhalten; ohne API-Schlüssel ehr
   await page.goto("about:blank"); // keine offene Seite, die während des Neustarts nachlädt
   await stopServer();
   ENV.ANTHROPIC_API_KEY = "";
+  ENV.GEMINI_API_KEY = "";
   await startServer();
   await page.goto(BASE); // Sitzung (Cookie) gilt auch nach dem Neustart
   await page.locator(".subject-card", { hasText: "Geschichte LK" }).waitFor();
@@ -763,11 +764,12 @@ await step("Daten bleiben nach Server-Neustart erhalten; ohne API-Schlüssel ehr
   assert(dl.ok() && (await dl.body()).length === statSync(path.join(FIX, "weimarer-republik.pdf")).size, "Datei nach Neustart nicht abrufbar");
   await page.goto(convUrl);
   await page.locator("article.answer .sources a").first().waitFor();
-  await page.getByText("Claude ist noch nicht eingerichtet").waitFor();
+  await page.getByText("KI ist noch nicht eingerichtet").waitFor();
   const r = await page.request.post(`${BASE}/api/fragen`, { data: { question: "Test?" } });
   assert(r.status() === 503, `ohne Schlüssel: ${r.status()}`);
   await page.goto(`${BASE}/einstellungen`);
   await page.locator(".list-row", { hasText: "Claude API" }).getByText("Nicht eingerichtet").waitFor();
+  await page.locator(".list-row", { hasText: "Aktive KI" }).getByText("Nicht eingerichtet").waitFor();
 });
 
 await step("Keine Browser-Konsolenfehler", async () => {
@@ -777,7 +779,7 @@ await step("Keine Browser-Konsolenfehler", async () => {
 await step("Kein API-Schlüssel/Server-Geheimnis im Frontend-Bundle", async () => {
   const dir = path.join(ROOT, ".next/static");
   const walk = (d) => readdirSync(d).flatMap((f) => { const p = path.join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
-  const hits = walk(dir).filter((f) => /ANTHROPIC_API_KEY|AUTH_SECRET|APP_PASSWORD|DATABASE_AUTH_TOKEN|R2_SECRET_ACCESS_KEY|R2_ACCESS_KEY_ID|TURSO_AUTH_TOKEN|vercel_blob_rw_[A-Za-z0-9]/.test(readFileSync(f, "utf8")));
+  const hits = walk(dir).filter((f) => /ANTHROPIC_API_KEY|GEMINI_API_KEY|AUTH_SECRET|APP_PASSWORD|DATABASE_AUTH_TOKEN|R2_SECRET_ACCESS_KEY|R2_ACCESS_KEY_ID|TURSO_AUTH_TOKEN|vercel_blob_rw_[A-Za-z0-9]/.test(readFileSync(f, "utf8")));
   assert(hits.length === 0, hits.join(", "));
 });
 

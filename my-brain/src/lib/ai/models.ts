@@ -40,7 +40,11 @@ export const PRICES: Record<string, Price> = {
 /** Unbekanntes Modell → teuerster Preis (lieber zu hoch als zu niedrig zählen). */
 const MOST_EXPENSIVE: Price = { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 6.25 };
 
+/** Gemini im kostenlosen Kontingent von Google AI Studio: keine Kosten. */
+const FREE: Price = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
+
 export function priceFor(model: string): Price {
+  if (model.startsWith("gemini")) return FREE;
   const base = model.replace(/-\d{8}$/, "");
   return PRICES[base] ?? MOST_EXPENSIVE;
 }
@@ -54,6 +58,9 @@ export function costUsd(model: string, u: Usage): number {
 }
 
 export function modelName(model: string): string {
+  if (model.startsWith("gemini")) {
+    return model.replace(/^gemini-/, "Gemini ").replace(/-latest$/, "").replace(/-/g, " ").replace(/\b(flash|pro|lite)\b/g, (w) => w[0].toUpperCase() + w.slice(1));
+  }
   const m = model.match(/claude-(haiku|sonnet|opus)-([\d-]+?)(?:-\d{8})?$/);
   if (!m) return model;
   return `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2].replace(/-/g, ".")}`;

@@ -15,12 +15,15 @@ export function ChatComposer({
   defaultSubjectId = "",
   fixedScope,
   defaultModel = "auto",
+  aiName = "Claude",
 }: {
   conversationId?: string;
   subjects?: { id: string; name: string }[];
   defaultSubjectId?: string;
   fixedScope?: string;
   defaultModel?: ModelChoice;
+  /** Gemini: kein Modellwähler (ein kostenloses Modell). */
+  aiName?: string;
 }) {
   const router = useRouter();
   const [question, setQuestion] = useState("");
@@ -115,7 +118,7 @@ export function ChatComposer({
           {live.phase === "thinking" || !live.meta ? (
             <div className="answer answer--pending">
               <span className="spinner" aria-hidden="true" />
-              <span className="muted">{live.meta ? `Claude denkt nach … (${live.sources.length} passende Stellen gefunden)` : "Suche in deinen Unterlagen …"}</span>
+              <span className="muted">{live.meta ? `${aiName} denkt nach … (${live.sources.length} passende Stellen gefunden)` : "Suche in deinen Unterlagen …"}</span>
             </div>
           ) : (
             <AnswerView id="live" blocks={live.blocks} sources={live.sources} meta={live.meta} streaming />
@@ -149,17 +152,17 @@ export function ChatComposer({
               </select>
             </label>
           ) : null}
-          <label className="field field--inline">
+          {aiName === "Claude" && <label className="field field--inline">
             <span className="field__label">Modell</span>
             <select name="model" value={model} onChange={(e) => setModel(e.target.value as ModelChoice)} disabled={pending} title={MODEL_CHOICES.find((c) => c.value === model)?.hint}>
               {MODEL_CHOICES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
             </select>
-          </label>
+          </label>}
           <button type="submit" className="btn btn--primary composer__send" disabled={pending || question.trim().length < 2}>
             <Icon name="sparkles" size={18} />{pending ? "Antwortet …" : "Fragen"}
           </button>
         </div>
-        <p className="small muted composer__hint">{MODEL_CHOICES.find((c) => c.value === model)?.hint}</p>
+        <p className="small muted composer__hint">{aiName === "Claude" ? MODEL_CHOICES.find((c) => c.value === model)?.hint : `${aiName} im Gratis-Kontingent – kostenlos, mit Tageslimit`}</p>
       </form>
     </>
   );

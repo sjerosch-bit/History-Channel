@@ -9,6 +9,7 @@ import { SetupHint } from "@/components/AiParts";
 import { SubjectBadge } from "@/components/SubjectBadge";
 import { deleteCardAction } from "@/lib/actions/learn";
 import { aiConfigured } from "@/lib/ai/client";
+import { PROVIDER_LABEL, aiProvider } from "@/lib/ai/provider";
 import { getDefaultModel } from "@/lib/ai/budget";
 import { formatUsd } from "@/lib/ai/models";
 import { getDb } from "@/lib/db/client";
@@ -52,13 +53,13 @@ export default async function LearnSubjectPage({ params, searchParams }: { param
       </header>
 
       {!aiConfigured() ? <SetupHint /> : textDocs.length === 0 ? (
-        <p className="notice notice--warn">Für dieses Fach gibt es noch keine Unterlagen mit erkanntem Text. Lade auf der <Link href={`/faecher/${fachId}`} className="link">Fachseite</Link> Unterlagen hoch – dann kann Claude daraus Lernzettel, Karteikarten und Abfragen erstellen. Eigene Karteikarten kannst du schon jetzt anlegen.</p>
+        <p className="notice notice--warn">Für dieses Fach gibt es noch keine Unterlagen mit erkanntem Text. Lade auf der <Link href={`/faecher/${fachId}`} className="link">Fachseite</Link> Unterlagen hoch – dann kann die KI daraus Lernzettel, Karteikarten und Abfragen erstellen. Eigene Karteikarten kannst du schon jetzt anlegen.</p>
       ) : (
         <LearnGenerator
           subjectId={fachId}
           topics={topics.map((t) => ({ id: t.id, title: t.title, docs: counts.get(t.id) ?? 0 }))}
           documents={textDocs.map((d) => ({ id: d.id, title: d.title }))}
-          defaultModel={defaultModel}
+          defaultModel={defaultModel} aiName={PROVIDER_LABEL[aiProvider() ?? "anthropic"]}
           initialScope={/^[td]:[\w-]+$/.test(grundlage) ? grundlage : ""}
         />
       )}

@@ -71,6 +71,17 @@ Das Session-Cookie wird hinter HTTPS automatisch als `Secure` gesetzt.
    eintragen (nie ins Frontend, nie in Git). App neu starten / neu deployen.
 3. In MY BRAIN unter *Einstellungen → Claude: Kosten und Monatslimit* das Limit prüfen (Standard 10 $).
 
+### Kostenlos: Google Gemini statt Claude
+1. Auf **aistudio.google.com** mit einem Google-Konto anmelden → *Get API key* → *Create API key* (keine Kreditkarte nötig).
+2. Schlüssel **nur** als `GEMINI_API_KEY` in `.env.local` bzw. bei Vercel eintragen → neu deployen.
+3. Ist nur `GEMINI_API_KEY` gesetzt, nutzen Fragen und Lernen Gemini; sind beide gesetzt, gewinnt Claude, außer `AI_PROVIDER=gemini`.
+
+Unterschiede zu Claude: Gemini hat keine Dokument-Belege der API. Die Unterlagen gehen als „[Quelle n]“ in den Text, das Modell
+setzt `[n]` hinter belegte Sätze, und MY BRAIN macht daraus die Quellenangaben (Dokument + Seite, **ohne** wörtliches Zitat).
+Kein Modellwähler, kein Router (Suchbegriffe kommen direkt aus der Frage), Kosten 0 $. Im Gratis-Kontingent darf Google die
+Eingaben zur Verbesserung seiner Produkte verwenden; es gelten Minuten- und Tageslimits (Fehlermeldung „Kontingent ausgeschöpft“).
+Modell mit `GEMINI_MODEL` änderbar (Standard `gemini-flash-latest`). Tests laufen gegen einen lokalen Mock (`GEMINI_BASE_URL`).
+
 **So entsteht eine Antwort:** Haiku ordnet die Frage ein (ganz einfach / einfach / anspruchsvoll) und liefert Suchbegriffe.
 Die Volltextsuche (SQLite FTS5, BM25) holt bis zu 8 passende Seiten/Folien (max. 60 000 Zeichen, lange Texte als Ausschnitt).
 Diese gehen als Dokumente mit aktivierten **Citations** an das gewählte Modell; die Belege (Dokument, Seite, wörtliches Zitat)

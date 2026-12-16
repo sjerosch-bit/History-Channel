@@ -76,7 +76,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
           </div>
 
           <h2 className="h2">Erkannter Text</h2>
-          <p className="small muted note">Das ist der Text, auf den sich Claude später bei Antworten stützt – mit Quellenangabe „{doc.title}, {unit} …“.</p>
+          <p className="small muted note">Das ist der Text, auf den sich die KI später bei Antworten stützt – mit Quellenangabe „{doc.title}, {unit} …“.</p>
           {doc.textNote && <p className="notice notice--warn">{doc.textNote}</p>}
           {pages.length === 0 ? (
             <p className="card muted">Kein Text vorhanden.</p>

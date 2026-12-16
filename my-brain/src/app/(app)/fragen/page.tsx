@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChatComposer } from "@/components/ChatComposer";
 import { Icon } from "@/components/Icon";
 import { aiConfigured } from "@/lib/ai/client";
+import { PROVIDER_LABEL, aiProvider } from "@/lib/ai/provider";
 import { getDefaultModel, monthSpend } from "@/lib/ai/budget";
 import { formatUsd } from "@/lib/ai/models";
 import { getDb } from "@/lib/db/client";
@@ -23,7 +24,7 @@ export default async function AskPage({ searchParams }: { searchParams: Promise<
     <div className="page page--chat">
       <header className="page-head">
         <div>
-          <p className="eyebrow">Claude · mit Quellen aus deinen Unterlagen</p>
+          <p className="eyebrow">{PROVIDER_LABEL[aiProvider() ?? "anthropic"]} · mit Quellen aus deinen Unterlagen</p>
           <h1 className="h1">Fragen</h1>
         </div>
         <BudgetMeter spend={spend} />
@@ -36,15 +37,15 @@ export default async function AskPage({ searchParams }: { searchParams: Promise<
           Monatslimit erreicht ({formatUsd(spend.spent)} von {formatUsd(spend.budget)}). Neue Fragen sind erst im nächsten Monat möglich – oder du erhöhst das Limit in den <Link href="/einstellungen#kosten" className="link">Einstellungen</Link>.
         </p>
       ) : (
-        <ChatComposer defaultModel={defaultModel} subjects={active.map((s) => ({ id: s.id, name: s.name }))} defaultSubjectId={active.some((s) => s.id === fach) ? fach : ""} />
+        <ChatComposer defaultModel={defaultModel} aiName={PROVIDER_LABEL[aiProvider() ?? "anthropic"]} subjects={active.map((s) => ({ id: s.id, name: s.name }))} defaultSubjectId={active.some((s) => s.id === fach) ? fach : ""} />
       )}
 
       <section className="card principle">
         <Icon name="info" size={20} />
         <p className="small">
-          <strong>So antwortet Claude:</strong> Zuerst werden passende Stellen in deinen Unterlagen gesucht. Was daraus stammt, ist mit einer Quellennummer belegt.
+          <strong>So antwortet die KI:</strong> Zuerst werden passende Stellen in deinen Unterlagen gesucht. Was daraus stammt, ist mit einer Quellennummer belegt.
           Ergänzungen aus Allgemeinwissen sind gelb als <span className="origin-tag origin-tag--general">Allgemeinwissen</span> markiert.
-          Bilder und Scans ohne erkannten Text kann Claude noch nicht lesen (Texterkennung kommt später).
+          Bilder und Scans ohne erkannten Text kann die KI noch nicht lesen (Texterkennung kommt später).
         </p>
       </section>
 

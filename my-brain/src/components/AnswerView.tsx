@@ -29,7 +29,7 @@ export function AnswerView({ id, blocks, sources, meta, streaming = false }: { i
   const used = new Map<number, string[]>();
   for (const b of blocks) for (const c of b.cites) {
     const q = used.get(c.n) ?? [];
-    if (!q.includes(c.quote)) q.push(c.quote);
+    if (c.quote.trim() && !q.includes(c.quote)) q.push(c.quote);
     used.set(c.n, q);
   }
   const origin = answerOrigin(nodes);
@@ -62,7 +62,7 @@ export function AnswerView({ id, blocks, sources, meta, streaming = false }: { i
         {streaming && <span className="answer__cursor" aria-hidden="true" />}
       </div>
 
-      {meta.stop === "refusal" && <p className="notice notice--warn">Claude hat diese Frage abgelehnt. Formuliere sie bitte anders.</p>}
+      {meta.stop === "refusal" && <p className="notice notice--warn">Die KI hat diese Frage abgelehnt. Formuliere sie bitte anders.</p>}
       {meta.stop === "max_tokens" && <p className="notice notice--warn">Die Antwort wurde wegen ihrer Länge abgeschnitten.</p>}
       {meta.stop === "error" && <p className="notice notice--warn">Die Antwort ist unvollständig (Verbindungsfehler).</p>}
 
@@ -91,7 +91,7 @@ export function AnswerView({ id, blocks, sources, meta, streaming = false }: { i
 
       <footer className="answer__meta small muted">
         <span><Icon name="sparkles" size={14} /> {modelName(meta.model)}</span>
-        <span>{meta.routed ? (meta.routeOk ? `automatisch gewählt: ${TIERS[meta.tier].label}` : "automatisch (Einordnung fehlgeschlagen → Opus)") : "von dir gewählt"}</span>
+        <span>{meta.routed ? (meta.routeOk ? `automatisch gewählt: ${TIERS[meta.tier].label}` : "automatisch (Einordnung fehlgeschlagen → Opus)") : meta.model.startsWith("gemini") ? "Gratis-Kontingent" : "von dir gewählt"}</span>
         {meta.costUsd != null && <span>Kosten: {formatUsd(meta.costUsd)}</span>}
       </footer>
     </article>
