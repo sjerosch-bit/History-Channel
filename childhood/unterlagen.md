@@ -27,7 +27,7 @@ BILD: Deutschlandkarte mit Pin auf Kassel; Lok wird zu Panzer (Henschel); Famili
 BILDPROMPT: Minimal white line illustration of a 1930s German family of five on black background, the youngest boy highlighted in red, glowing lines, no text
 
 KAPITEL: 2. November 1938: der leere Platz
-SPRECHER: But something happened before the war, and you remember it. In November 1938, a few weeks after your tenth birthday, the violence against Jews in Kassel began early, on the seventh of November, two days before the rest of Germany. [prüfen] The synagogue was attacked. A week later, a new law threw every Jewish child out of German schools. [prüfen] A boy in your class simply stopped coming. Nobody explained why. Your parents talked about it in low voices, and stopped when you came into the room. The teacher did not mention him again. You did not ask. Years later, you will wish that you had.
+SPRECHER: But something happened before the war, and you remember it. In November 1938, when you are ten, the violence against Jews in Kassel began early, on the seventh of November, two days before the rest of Germany. [prüfen] The synagogue was attacked. A week later, a new law threw every Jewish child out of German schools. [prüfen] A boy in your class simply stopped coming. Nobody explained why. Your parents talked about it in low voices, and stopped when you came into the room. The teacher did not mention him again. You did not ask. Years later, you will wish that you had.
 BILD: Synagoge mit Flammen; dann Klassenzimmer mit acht Pulten, ein Platz bleibt leer (rot gestrichelt).
 BILDPROMPT: Empty wooden school desk in a 1930s classroom, the other desks filled with silhouettes of children, cold light, minimal line art on black, no text
 
@@ -145,29 +145,29 @@ The narrator "you" is a composite character. The events, dates and numbers are h
 
 Chapters
 0:00 Age 11
-0:00 Kassel, 1938
-0:00 The empty desk
-0:00 The radio
-0:00 Ration cards and blackout
-0:00 Summer 1940
-0:00 Hitler Youth duty
-0:00 Sent to the countryside
-0:00 Letters from the East
-0:00 December 1941
-0:00 Bombs, cellars, forced labour
-0:00 Stalingrad and total war
-0:00 Schoolboys at the guns
-0:00 The Kassel firestorm
-0:00 The morning after
-0:00 1944: your battery
-0:00 The Volkssturm
-0:00 Refugees from the east
-0:00 Peace, without your brother
-0:00 The camps and Nuremberg
-0:00 The hunger winter
-0:00 Questionnaires and school
-0:00 New money, first vote
-0:00 Age 21
+0:20 Kassel, 1938
+1:11 The empty desk
+1:51 The radio
+2:32 Ration cards and blackout
+3:21 Summer 1940
+4:01 Hitler Youth duty
+4:43 Sent to the countryside
+5:27 Letters from the East
+6:06 December 1941
+6:50 Bombs, cellars, forced labour
+7:48 Stalingrad and total war
+8:30 Schoolboys at the guns
+9:14 The Kassel firestorm
+9:58 The morning after
+10:46 1944: your battery
+11:41 The Volkssturm
+12:29 Refugees from the east
+13:17 Peace, without your brother
+14:06 The camps and Nuremberg
+15:02 The hunger winter
+16:17 Questionnaires and school
+17:13 New money, first vote
+18:11 Age 21
 
 Watch next: The Plot to Kill Hitler, explained.
 
