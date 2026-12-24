@@ -1,0 +1,274 @@
+{
+  "audioEnd": 1143.133,
+  "total": 1153.133,
+  "scenes": [
+    {
+      "id": 1,
+      "start": 0.0,
+      "cue": "By the time you are sixteen",
+      "end": 20.813
+    },
+    {
+      "id": 2,
+      "start": 20.813,
+      "cue": "You were born in the spring",
+      "end": 71.3
+    },
+    {
+      "id": 3,
+      "start": 71.3,
+      "cue": "But something happened before the war",
+      "end": 111.86
+    },
+    {
+      "id": 4,
+      "start": 111.86,
+      "cue": "On the first of September",
+      "end": 152.303
+    },
+    {
+      "id": 5,
+      "start": 152.303,
+      "cue": "The war changes your kitchen",
+      "end": 201.454
+    },
+    {
+      "id": 6,
+      "start": 201.454,
+      "cue": "it seems like the war is already won",
+      "end": 241.681
+    },
+    {
+      "id": 7,
+      "start": 241.681,
+      "cue": "service in the Hitler Youth",
+      "end": 283.892
+    },
+    {
+      "id": 8,
+      "start": 283.892,
+      "cue": "the government starts sending city",
+      "end": 327.22
+    },
+    {
+      "id": 9,
+      "start": 327.22,
+      "cue": "your brother is sent east",
+      "end": 366.806
+    },
+    {
+      "id": 10,
+      "start": 366.806,
+      "cue": "the cold reaches all the way home",
+      "end": 410.189
+    },
+    {
+      "id": 11,
+      "start": 410.189,
+      "cue": "the war comes back from the sky",
+      "end": 469.056
+    },
+    {
+      "id": 12,
+      "start": 469.056,
+      "cue": "the radio plays solemn music",
+      "end": 510.647
+    },
+    {
+      "id": 13,
+      "start": 510.647,
+      "cue": "The same year, schoolboys start",
+      "end": 555.025
+    },
+    {
+      "id": 14,
+      "start": 555.025,
+      "cue": "it does not come for you at the gun",
+      "end": 598.172
+    },
+    {
+      "id": 15,
+      "start": 598.172,
+      "cue": "The next morning, nobody knows",
+      "end": 646.242
+    },
+    {
+      "id": 16,
+      "start": 646.242,
+      "cue": "it is your turn",
+      "end": 701.382
+    },
+    {
+      "id": 17,
+      "start": 701.382,
+      "cue": "the regime calls up everyone",
+      "end": 750.07
+    },
+    {
+      "id": 18,
+      "start": 750.07,
+      "cue": "From the east, a different kind",
+      "end": 798.353
+    },
+    {
+      "id": 19,
+      "start": 798.353,
+      "cue": "American tanks reach Kassel",
+      "end": 846.763
+    },
+    {
+      "id": 20,
+      "start": 846.763,
+      "cue": "That summer, you see pictures",
+      "end": 903.379
+    },
+    {
+      "id": 21,
+      "start": 903.379,
+      "cue": "Peace does not mean full stomachs",
+      "end": 978.465
+    },
+    {
+      "id": 22,
+      "start": 978.465,
+      "cue": "The occupiers want to find out",
+      "end": 1034.319
+    },
+    {
+      "id": 23,
+      "start": 1034.319,
+      "cue": "everything changes overnight",
+      "end": 1092.568
+    },
+    {
+      "id": 24,
+      "start": 1092.568,
+      "cue": "So that is your war",
+      "end": 1153.133
+    }
+  ],
+  "beats": {
+    "h_fire": 2.212,
+    "h_gun": 4.094,
+    "h_tank": 7.716,
+    "h_eleven": 18.143,
+    "kassel": 23.004,
+    "henschel": 27.026,
+    "family": 33.089,
+    "jungvolk": 38.332,
+    "adventure": 57.53,
+    "year_by_year": 64.256,
+    "synagogue": 86.162,
+    "law_schools": 88.304,
+    "stopped": 94.189,
+    "wish": 108.52,
+    "receiver": 118.896,
+    "crime": 129.025,
+    "executed": 138.882,
+    "blanket": 145.665,
+    "cards": 159.378,
+    "blackout": 172.448,
+    "extra": 185.107,
+    "coffee": 190.089,
+    "six_weeks": 204.466,
+    "bells": 213.372,
+    "map": 215.093,
+    "christmas": 222.784,
+    "newsreel": 230.207,
+    "dead": 236.57,
+    "law_hj": 245.513,
+    "collect": 252.135,
+    "rosehips": 257.978,
+    "compete": 268.948,
+    "two_million": 296.035,
+    "letters_read": 303.043,
+    "camp": 311.17,
+    "post": 332.876,
+    "billions": 338.641,
+    "socks": 353.432,
+    "doorbell": 359.416,
+    "collection": 373.698,
+    "skis": 379.219,
+    "star": 387.223,
+    "train": 393.469,
+    "look_away": 406.484,
+    "cologne": 414.442,
+    "sirens": 426.53,
+    "cellar": 433.895,
+    "forced": 446.224,
+    "not_speak": 464.258,
+    "destroyed": 474.387,
+    "prisoners": 477.668,
+    "mourning": 483.67,
+    "total_war": 499.515,
+    "quiet": 506.017,
+    "born_26": 517.581,
+    "shells": 531.748,
+    "killed_guns": 544.081,
+    "turn": 548.025,
+    "bombers": 568.589,
+    "storm": 576.681,
+    "wind": 582.345,
+    "cellars": 587.649,
+    "red_sky": 593.674,
+    "numbers": 603.886,
+    "homeless": 607.349,
+    "school_gone": 610.251,
+    "chalk": 625.054,
+    "fifteen": 642.705,
+    "battery": 651.395,
+    "silver": 663.701,
+    "july20": 678.344,
+    "survived": 684.789,
+    "say_nothing": 696.298,
+    "volkssturm": 704.933,
+    "panzerfaust": 718.536,
+    "newsreel45": 726.89,
+    "twelve": 736.597,
+    "wonder": 742.381,
+    "flee": 756.022,
+    "millions_14": 763.865,
+    "silesia": 771.148,
+    "crying": 781.355,
+    "resent": 788.419,
+    "tanks": 798.603,
+    "sheets": 803.304,
+    "ditch": 809.945,
+    "chocolate": 819.067,
+    "may8": 821.913,
+    "missing": 830.42,
+    "red_cross": 838.866,
+    "posters": 852.315,
+    "buchenwald": 860.437,
+    "death_mills": 870.72,
+    "nuremberg": 875.802,
+    "knew_nothing": 885.365,
+    "looked_away": 900.85,
+    "winter": 910.132,
+    "furniture": 916.455,
+    "rubble": 921.278,
+    "calories": 930.863,
+    "frings": 936.305,
+    "fringsen": 945.33,
+    "cigarettes": 955.928,
+    "care": 960.67,
+    "soup": 973.393,
+    "questionnaire": 982.797,
+    "amnesty": 996.324,
+    "school_back": 1007.257,
+    "classmates": 1016.601,
+    "democracy": 1026.166,
+    "reform": 1036.891,
+    "forty": 1043.256,
+    "windows": 1047.14,
+    "blockade": 1063.79,
+    "basic_law": 1075.528,
+    "vote": 1079.569,
+    "ballot": 1084.451,
+    "lost": 1097.583,
+    "millions_killed": 1103.929,
+    "divided": 1113.298,
+    "memories": 1129.284,
+    "choose": 1140.451
+  }
+}
