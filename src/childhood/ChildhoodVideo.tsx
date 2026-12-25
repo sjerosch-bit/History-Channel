@@ -1,6 +1,6 @@
 import React from "react";
-import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
-import { SeriesVideo } from "../series/common";
+import { Audio } from "@remotion/media";
+import { AbsoluteFill, Sequence, Track, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { C, FONT, RED_GLOW } from "../ww1/theme";
 import { CHILDHOOD_SCENES } from "./scenes";
 import timings from "./timings.json";
@@ -36,9 +36,86 @@ const YearTag: React.FC = () => {
   );
 };
 
-export const ChildhoodVideo: React.FC = () => (
-  <AbsoluteFill>
-    <SeriesVideo timings={timings} scenes={CHILDHOOD_SCENES} audio="childhood/voiceover.mp3" voiceName="Narration (Kokoro, Fable)" />
-    <YearTag />
-  </AbsoluteFill>
-);
+/**
+ * Shot list: a hard cut at every scene start and every word-timed beat
+ * (at least 2.5 s apart), plus extra cuts so that no shot lasts longer than 7 s.
+ */
+const MAX_SHOT = 7;
+const MIN_GAP = 2.5;
+const CUTS: number[] = (() => {
+  const raw = [
+    ...timings.scenes.map((s) => s.start),
+    ...Object.values(timings.beats as Record<string, number>),
+  ].sort((a, b) => a - b);
+  const kept: number[] = [];
+  for (const c of raw) {
+    const isSceneStart = timings.scenes.some((s) => Math.abs(s.start - c) < 0.01);
+    if (!kept.length || c - kept[kept.length - 1] >= MIN_GAP) kept.push(c);
+    else if (isSceneStart) kept[kept.length - 1] = c;
+  }
+  const out: number[] = [];
+  const edges = [...kept, timings.total];
+  for (let i = 0; i < kept.length; i++) {
+    const gap = edges[i + 1] - edges[i];
+    const n = Math.ceil(gap / MAX_SHOT);
+    for (let j = 0; j < n; j++) out.push(edges[i] + (gap * j) / n);
+  }
+  return out;
+})();
+
+/** Dark tinted backgrounds; consecutive shots always differ in hue. */
+const BACKGROUNDS = [
+  "radial-gradient(ellipse at 50% 60%, #521512 0%, #200807 55%, #0b0303 100%)",
+  "radial-gradient(ellipse at 40% 40%, #24344a 0%, #0f1622 55%, #05070b 100%)",
+  "radial-gradient(ellipse at 60% 45%, #4a3719 0%, #1d150a 55%, #090603 100%)",
+  "radial-gradient(ellipse at 50% 50%, #163d38 0%, #091a18 55%, #030807 100%)",
+];
+
+/** Camera per shot: [scale at start, scale at end, transform origin]. */
+const MOVES: [number, number, string][] = [
+  [1.0, 1.07, "50% 50%"],
+  [1.1, 1.02, "30% 40%"],
+  [1.02, 1.09, "70% 55%"],
+  [1.09, 1.01, "50% 65%"],
+];
+
+const useShot = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = frame / fps;
+  let k = 0;
+  while (k + 1 < CUTS.length && CUTS[k + 1] <= t) k++;
+  const start = CUTS[k];
+  const end = k + 1 < CUTS.length ? CUTS[k + 1] : timings.total;
+  return { k, p: (t - start) / Math.max(0.001, end - start) };
+};
+
+export const ChildhoodVideo: React.FC = () => {
+  const { fps } = useVideoConfig();
+  const { k, p } = useShot();
+  const [s0, s1, origin] = MOVES[k % MOVES.length];
+  const scale = s0 + (s1 - s0) * p;
+  const T = timings.scenes;
+  return (
+    <AbsoluteFill style={{ backgroundColor: C.bg }}>
+      <AbsoluteFill style={{ background: BACKGROUNDS[k % BACKGROUNDS.length] }} />
+      <AbsoluteFill style={{ transform: `scale(${scale})`, transformOrigin: origin }}>
+        <Track name="Scenes">
+          {CHILDHOOD_SCENES.map(({ name, Component }, i) => {
+            const from = Math.round(T[i].start * fps);
+            const to = Math.round(T[i].end * fps);
+            return (
+              <Sequence key={name} name={`${String(i + 1).padStart(2, "0")} ${name}`} from={from} durationInFrames={to - from}>
+                <Component />
+              </Sequence>
+            );
+          })}
+        </Track>
+      </AbsoluteFill>
+      <YearTag />
+      <Track name="Voice">
+        <Audio name="Narration (Kokoro, Fable)" src={staticFile("childhood/voiceover.mp3")} />
+      </Track>
+    </AbsoluteFill>
+  );
+};

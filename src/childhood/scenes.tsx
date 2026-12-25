@@ -1,6 +1,7 @@
 import React from "react";
+import { AbsoluteFill } from "remotion";
 import { C, FONT, RED_GLOW } from "../ww1/theme";
-import { Appear, Caption, DrawPath, SceneFrame, Stage } from "../ww1/kit";
+import { Appear, Caption, DrawPath, Stage } from "../ww1/kit";
 import * as I from "../ww1/icons";
 import * as J from "../ww2/icons2";
 import * as K from "../cold/icons3";
@@ -17,7 +18,13 @@ type BeatName = keyof typeof timings.beats & string;
 
 /** Opacity for something shown from `a` (fade in) until `b` (fade out). */
 const win = (t: number, a: number, b = Infinity) =>
-  Math.min(lin(t, a, a + 0.5), b === Infinity ? 1 : lin(t, b - 0.4, b, 1, 0));
+  Math.min(a <= 0 ? 1 : lin(t, a, a + 0.25), b === Infinity ? 1 : lin(t, b - 0.2, b, 1, 0));
+
+/**
+ * Transparent scene wrapper with hard cuts (no fade to black): the tinted
+ * background and the camera moves come from ChildhoodVideo's shot layer.
+ */
+const SceneFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => <AbsoluteFill>{children}</AbsoluteFill>;
 
 /** Shorthand: beat time of `name` inside scene `id`. */
 const B = (id: number, name: BeatName) => beat(id, name);
@@ -148,7 +155,6 @@ const GermanyMap: React.FC<{ children?: (proj: Parameters<typeof xy>[0]) => Reac
 
 export const S01Hook: React.FC = () => {
   const t = useT();
-  const f = B(1, "h_fire");
   const g = B(1, "h_gun");
   const k = B(1, "h_tank");
   const e = B(1, "h_eleven");
@@ -158,7 +164,7 @@ export const S01Hook: React.FC = () => {
         <g opacity={win(t, 0, g - 0.2)}>
           <J.City x={560} y={380} s={8} opacity={0.6} />
           {[0, 1, 2, 3, 4].map((i) => (
-            <Y.Flame key={i} x={600 + i * 150} y={560 - (i % 2) * 60} s={1.6 * lin(t, f + i * 0.15, f + i * 0.15 + 0.8)} color={C.red} />
+            <Y.Flame key={i} x={600 + i * 150} y={560 - (i % 2) * 60} s={1.6 + 0.12 * Math.sin(t * 5 + i)} color={C.red} />
           ))}
         </g>
         <g opacity={win(t, g, k - 0.2)}>
@@ -170,7 +176,7 @@ export const S01Hook: React.FC = () => {
           <I.Tank x={1180} y={420} s={3.4} />
         </g>
       </Stage>
-      <Caption text="A *firestorm*" at={f} out={g - 0.3} size={110} top={80} />
+      <Caption text="A *firestorm*" at={0} out={g - 0.3} size={110} top={80} />
       <Caption text="An *anti-aircraft gun*" at={g} out={k - 0.3} size={110} top={80} />
       <Caption text="A weapon against *tanks*" at={k} out={e - 0.3} size={110} top={80} />
       <Appear at={e} style={{ left: 0, right: 0, top: 200, textAlign: "center" }}>
