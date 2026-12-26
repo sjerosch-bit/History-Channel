@@ -63,20 +63,26 @@ const CUTS: number[] = (() => {
   return out;
 })();
 
-/** Dark tinted backgrounds; consecutive shots always differ in hue. */
+/**
+ * Tinted backgrounds. Neighbouring shots differ in hue, in where the glow sits
+ * and in brightness, so every cut reads clearly as a new picture.
+ */
 const BACKGROUNDS = [
-  "radial-gradient(ellipse at 50% 60%, #521512 0%, #200807 55%, #0b0303 100%)",
-  "radial-gradient(ellipse at 40% 40%, #24344a 0%, #0f1622 55%, #05070b 100%)",
-  "radial-gradient(ellipse at 60% 45%, #4a3719 0%, #1d150a 55%, #090603 100%)",
-  "radial-gradient(ellipse at 50% 50%, #163d38 0%, #091a18 55%, #030807 100%)",
+  "radial-gradient(ellipse at 30% 40%, #7a1f18 0%, #2c0b08 55%, #0b0303 100%)",
+  "radial-gradient(ellipse at 70% 60%, #2e4566 0%, #111a28 55%, #04060a 100%)",
+  "radial-gradient(ellipse at 50% 30%, #6b4e22 0%, #261b0c 55%, #090603 100%)",
+  "radial-gradient(ellipse at 40% 70%, #1d554e 0%, #0b211e 55%, #030807 100%)",
+  "radial-gradient(ellipse at 60% 50%, #4a2c5a 0%, #1b1022 55%, #07040a 100%)",
 ];
+/** First shot: the burning city, lit by the fire from below. */
+const FIRST_BACKGROUND = "radial-gradient(ellipse at 50% 80%, #c2401f 0%, #5a160e 45%, #1a0604 100%)";
 
 /** Camera per shot: [scale at start, scale at end, transform origin]. */
 const MOVES: [number, number, string][] = [
   [1.0, 1.07, "50% 50%"],
-  [1.1, 1.02, "30% 40%"],
-  [1.02, 1.09, "70% 55%"],
-  [1.09, 1.01, "50% 65%"],
+  [1.12, 1.03, "30% 40%"],
+  [1.02, 1.1, "70% 55%"],
+  [1.1, 1.01, "50% 65%"],
 ];
 
 const useShot = () => {
@@ -98,7 +104,7 @@ export const ChildhoodVideo: React.FC = () => {
   const T = timings.scenes;
   return (
     <AbsoluteFill style={{ backgroundColor: C.bg }}>
-      <AbsoluteFill style={{ background: BACKGROUNDS[k % BACKGROUNDS.length] }} />
+      <AbsoluteFill style={{ background: k === 0 ? FIRST_BACKGROUND : BACKGROUNDS[k % BACKGROUNDS.length] }} />
       <AbsoluteFill style={{ transform: `scale(${scale})`, transformOrigin: origin }}>
         <Track name="Scenes">
           {CHILDHOOD_SCENES.map(({ name, Component }, i) => {
