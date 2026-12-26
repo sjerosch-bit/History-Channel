@@ -17,7 +17,7 @@ HOOK: In 1939 your biggest worry is homework. Ten years later you have lost a br
 HOOK: One day in November 1938, a boy in your class stops coming to school. Nobody tells you why. It is the first thing about the war you will never forget, and the war has not even started yet.
 
 KAPITEL: 0. Hook
-SPRECHER: By the time you are sixteen, you will have survived a firestorm, stood next to an anti-aircraft gun, and been taught how to fire a weapon at a tank. You will have watched your city burn and your country fall apart. And none of it was your choice. Because when the Second World War begins, you are eleven years old.
+SPRECHER: By the time you are sixteen, you will have survived a firestorm. You will have stood next to an anti-aircraft gun, and been taught how to fire a weapon at a tank. You will have watched your city burn and your country fall apart. And none of it was your choice. Because when the Second World War begins, you are eleven years old. So how does a child get through all of this? And who will you be when it is over?
 BILD: Schnelle Folge: brennende Stadtsilhouette, Flakgeschütz mit Jungen, Panzerfaust gegen Panzer; dann riesige rote „11“.
 BILDPROMPT: Silhouette of a young boy standing in front of a burning 1940s German old town at night, glowing red sky, minimal white line-art style on black background, cinematic, no text
 
@@ -77,7 +77,7 @@ BILD: Radio mit Notenwellen; Stempel „Stalingrad: army destroyed“; drei Kerz
 BILDPROMPT: Old radio on a sideboard with three candles burning beside it, dim room, minimal white line art on black background, no text
 
 KAPITEL: 12. 1943: Schüler an den Geschützen
-SPRECHER: The same year, schoolboys start to replace soldiers. Since February 1943, boys born in 1926 and 1927, only fifteen and sixteen years old, have been called up as Luftwaffe helpers, to serve the anti-aircraft guns around German cities. [prüfen] They carry shells, aim searchlights, and still get a few hours of lessons every week, sometimes right next to the gun. You watch the older boys leave in their blue-grey uniforms. Some of them will be killed at their guns before they ever finish school. You know your turn is coming.
+SPRECHER: The same year, schoolboys start to replace soldiers. Since February 1943, boys born in 1926 and 1927, only fifteen and sixteen years old, have been called up as Luftwaffe helpers, to serve the anti-aircraft guns around German cities. [prüfen] They carry shells, aim searchlights, and still get a few hours of lessons every week, sometimes right next to the gun. You watch the older boys leave in their blue-grey uniforms. Some of them will be killed at their guns before they ever finish school. You know your turn is coming. The only question is when.
 BILD: Flakgeschütz, Suchscheinwerfer, zwei Jungen; zuletzt ein roter Junge am Rand.
 BILDPROMPT: Teenage boys in oversized uniforms beside an anti-aircraft gun at night, searchlight beams crossing the sky, minimal line art on black, no text
 
@@ -87,22 +87,22 @@ BILD: Bomber, Stadtsilhouette, Flammen wachsen, Windpfeile nach innen, Himmel wi
 BILDPROMPT: Old town engulfed in a firestorm at night seen from a distance, red glowing sky, silhouettes of rooftops, minimal stylised line art, no text
 
 KAPITEL: 14. Der Morgen danach
-SPRECHER: The next morning, nobody knows how many people are dead. Even today, the numbers differ, between six and ten thousand. [prüfen] Around one hundred and fifty thousand people have lost their homes. [prüfen] Your school no longer exists. Your family is lucky, your house is damaged but standing. Many of your friends' families leave the city and move in with relatives in the villages. On the walls of ruined houses, people write messages in chalk: names, new addresses, and the words: We are alive. At school, wherever lessons can still be held, boys trade pieces of bomb shrapnel the way they once traded marbles. For weeks, the smell of smoke stays in your clothes. You are fifteen.
+SPRECHER: The next morning, nobody knows how many people are dead. Even today, the numbers differ, between six and ten thousand. [prüfen] Around one hundred and fifty thousand people have lost their homes. [prüfen] Your school no longer exists. Your family is lucky, your house is damaged but standing. Many of your friends' families leave the city and move in with relatives in the villages. On the walls of ruined houses, people write messages in chalk: names, new addresses, and the words: We are alive. At school, wherever lessons can still be held, boys trade pieces of bomb shrapnel the way they once traded marbles. For weeks, the smell of smoke stays in your clothes. You are fifteen. How much longer can this go on?
 BILD: Ruinen-Silhouette; Zähler 6.000–10.000; „~150,000 homeless“; zerstörte Schule; Kreidebotschaft „We are alive“.
 BILDPROMPT: Ruined house wall with chalk handwriting, smoke drifting, early morning grey light, minimal line art on black, no readable text
 
 KAPITEL: 15. 1944: deine Batterie und der 20. Juli
-SPRECHER: In 1944, it is your turn. You are sixteen when you are called up as a Luftwaffe helper, and sent to a flak battery outside the city, close to the factories. Your job is to feed shells to the gun and to read the instruments. During the day raids, the American bombers fly so high that they look like silver dots. The gun fires again and again, and you can hardly tell whether you hit anything. At night, you sleep in a wooden barracks and dream of the sirens. On the twentieth of July, 1944, the radio interrupts its programme. [prüfen] A bomb has exploded in Hitler's headquarters in East Prussia. He has survived. The officers behind the plot are shot or hanged. [prüfen] At your battery, the officer makes you all stand in line and listen to Hitler's voice, to prove that he is still alive. You stand there and say nothing.
+SPRECHER: In 1944, it is your turn. You are sixteen when you are called up as a Luftwaffe helper, and sent to a flak battery outside the city, close to the factories. Your job is to feed shells to the gun and to read the instruments. During the day raids, the American bombers fly so high that they look like silver dots. The gun fires again and again, and you can hardly tell whether you hit anything. At night, you sleep in a wooden barracks and dream of the sirens. On the twentieth of July, 1944, the radio interrupts its programme. [prüfen] A bomb has exploded in Hitler's headquarters in East Prussia. He has survived. The officers behind the plot are shot or hanged. [prüfen] At your battery, the officer makes you all stand in line and listen to Hitler's voice, to prove that he is still alive. You stand there and say nothing. What would happen to you if you did?
 BILD: Flak mit rotem Jungen, silberne Punkte am Himmel; Radio und Aktentasche mit Explosion; Reihe Jungen, einer rot.
 BILDPROMPT: High-altitude bombers as tiny silver dots in a pale sky above an anti-aircraft battery, minimal line art, no text
 
 KAPITEL: 16. Herbst 1944: Volkssturm
-SPRECHER: In the autumn of 1944, the regime calls up everyone who is left. A new militia, the Volkssturm, is formed for men from sixteen to sixty. [prüfen] At the edges of towns, boys and old men dig trenches and build roadblocks. They get armbands, old rifles, and a few hours of training with the Panzerfaust, a single-shot weapon against tanks. [prüfen] In March 1945, the newsreels show Hitler for the last time, in the garden of the Reich Chancellery in Berlin, handing out medals to boys from the Hitler Youth. [prüfen] One of them is twelve years old. [prüfen] Hitler pats his cheek. Propaganda still promises secret wonder weapons that will turn the war around. Some of the rockets are real. But they change nothing.
+SPRECHER: In the autumn of 1944, the regime calls up everyone who is left. A new militia, the Volkssturm, is formed for men from sixteen to sixty. [prüfen] At the edges of towns, boys and old men dig trenches and build roadblocks. They get armbands, old rifles, and a few hours of training with the Panzerfaust, a single-shot weapon against tanks. [prüfen] In March 1945, the newsreels show Hitler for the last time, in the garden of the Reich Chancellery in Berlin, handing out medals to boys from the Hitler Youth. [prüfen] One of them is twelve years old. [prüfen] Hitler pats his cheek. Propaganda still promises secret wonder weapons that will turn the war around. Some of the rockets are real. But they change nothing. Does anyone still believe the promises?
 BILD: Armbinde, Panzerfaust; Wochenschau-Rahmen mit Mann und Jungen; Rakete „Wonder weapons“.
 BILDPROMPT: Old men and boys with armbands digging a trench at the edge of a town, 1944, minimal white line art on black, no text
 
 KAPITEL: 17. Aus dem Osten: die Flüchtlinge
-SPRECHER: From the east, a different kind of column arrives. As the Soviet army advances, millions of Germans flee from East Prussia, Silesia and other regions, or are later expelled. Altogether, around twelve to fourteen million people lose their homes in the east. [prüfen] Some of them end up in your town. A woman from Silesia and her two children are given your sister's room. She has walked for weeks in the snow. She does not talk about the journey. At night, you hear her crying through the wall. Housing offices put the refugees wherever there is a spare room, and many locals resent the strangers. It will take years before they are accepted as neighbours.
+SPRECHER: From the east, a different kind of column arrives. As the Soviet army advances, millions of Germans flee from East Prussia, Silesia and other regions, or are later expelled. Altogether, around twelve to fourteen million people lose their homes in the east. [prüfen] Some of them end up in your town. A woman from Silesia and her two children are given your sister's room. She has walked for weeks in the snow. She does not talk about the journey. What did she see on the way? At night, you hear her crying through the wall. Housing offices put the refugees wherever there is a spare room, and many locals resent the strangers. It will take years before they are accepted as neighbours.
 BILD: Karte mit roten Pfeilen aus dem Osten nach Kassel; Frau mit zwei Kindern im Schnee; Fenster bei Nacht; Haus mit Fremden.
 BILDPROMPT: A woman with two children walking through deep snow pulling a small handcart, winter 1945, minimal line art on black, no text
 
@@ -132,7 +132,7 @@ BILD: Reichsmark durchgestrichen → Deutsche Mark; leeres vs. volles Schaufenst
 BILDPROMPT: A young man dropping a paper ballot into a wooden ballot box, 1949, warm hopeful light, minimal white line art on black with a red accent, no text
 
 KAPITEL: 23. Bilanz: 11 bis 21
-SPRECHER: So that is your war. You were eleven when it began, and you are twenty-one now. You have lost a brother, a school, and a city, and you have learned that the adventure you were promised was a lie. Millions of young people your age were killed, and millions of others, because of who they were, were never allowed to grow up at all. You were lucky. You survived. Your country is divided now. In October 1949, the Soviet zone becomes a separate state, East Germany, and Kassel lies only a short drive from the new border. [prüfen] And for the rest of your life, when someone asks you what it was like, you will think of the boy who stopped coming to school, the smell of smoke in your clothes, and the moment you held that pencil in your hand, and you decided for yourself. You did not choose the war. But this time, you get to choose what comes after.
+SPRECHER: So that is your war. You were eleven when it began, and you are twenty-one now. You have lost a brother, a school, and a city, and you have learned that the adventure you were promised was a lie. Millions of young people your age were killed, and millions of others, because of who they were, were never allowed to grow up at all. You were lucky. You survived. Your country is divided now. In October 1949, the Soviet zone becomes a separate state, East Germany, and Kassel lies only a short drive from the new border. [prüfen] And for the rest of your life, when someone asks you what it was like, you will think of the boy who stopped coming to school, the smell of smoke in your clothes, and the moment you held that pencil in your hand, and you decided for yourself. You did not choose the war. But this time, you get to choose what comes after. What would you have done in your place? Tell me in the comments. And if you want to see the war from the front line, the battle of Stalingrad is waiting for you in the next video.
 BILD: „11 → 21“; Verlustliste; Kerzen; Karte mit innerdeutscher Grenze nahe Kassel; drei Erinnerungen: leerer Platz, Flamme, Stift → Wahlurne; Endkarte.
 BILDPROMPT: Three objects on black: an empty school desk, a small flame and a pencil, minimal glowing line art, reflective mood, no text
 
@@ -145,29 +145,29 @@ The narrator "you" is a composite character. The events, dates and numbers are h
 
 Chapters
 0:00 Age 11
-0:20 Kassel, 1938
-1:11 The empty desk
-1:51 The radio
-2:32 Ration cards and blackout
-3:21 Summer 1940
-4:01 Hitler Youth duty
-4:43 Sent to the countryside
-5:27 Letters from the East
-6:06 December 1941
-6:50 Bombs, cellars, forced labour
-7:48 Stalingrad and total war
-8:30 Schoolboys at the guns
-9:14 The Kassel firestorm
-9:58 The morning after
-10:46 1944: your battery
-11:41 The Volkssturm
-12:29 Refugees from the east
-13:17 Peace, without your brother
-14:06 The camps and Nuremberg
-15:02 The hunger winter
-16:17 Questionnaires and school
-17:13 New money, first vote
-18:11 Age 21
+0:24 Kassel, 1938
+1:15 The empty desk
+1:55 The radio
+2:36 Ration cards and blackout
+3:25 Summer 1940
+4:05 Hitler Youth duty
+4:47 Sent to the countryside
+5:31 Letters from the East
+6:10 December 1941
+6:54 Bombs, cellars, forced labour
+7:53 Stalingrad and total war
+8:34 Schoolboys at the guns
+9:21 The Kassel firestorm
+10:04 The morning after
+10:54 1944: your battery
+11:50 The Volkssturm
+12:41 Refugees from the east
+13:30 Peace, without your brother
+14:18 The camps and Nuremberg
+15:15 The hunger winter
+16:30 Questionnaires and school
+17:26 New money, first vote
+18:24 Age 21
 
 Watch next: The Plot to Kill Hitler, explained.
 

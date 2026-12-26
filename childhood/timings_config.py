@@ -174,4 +174,6 @@ BEATS = {
     "divided": "Your country is divided now",
     "memories": "you will think of the boy",
     "choose": "But this time, you get to choose",
+    "ask": "What would you have done in your place",
+    "next": "And if you want to see the war",
 }

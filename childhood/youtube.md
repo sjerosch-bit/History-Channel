@@ -18,29 +18,29 @@ The narrator "you" is a composite character. The events, dates and numbers are h
 
 Chapters
 0:00 Age 11
-0:20 Kassel, 1938
-1:11 The empty desk
-1:51 The radio
-2:32 Ration cards and blackout
-3:21 Summer 1940
-4:01 Hitler Youth duty
-4:43 Sent to the countryside
-5:27 Letters from the East
-6:06 December 1941
-6:50 Bombs, cellars, forced labour
-7:48 Stalingrad and total war
-8:30 Schoolboys at the guns
-9:14 The Kassel firestorm
-9:58 The morning after
-10:46 1944: your battery
-11:41 The Volkssturm
-12:29 Refugees from the east
-13:17 Peace, without your brother
-14:06 The camps and Nuremberg
-15:02 The hunger winter
-16:17 Questionnaires and school
-17:13 New money, first vote
-18:11 Age 21
+0:24 Kassel, 1938
+1:15 The empty desk
+1:55 The radio
+2:36 Ration cards and blackout
+3:25 Summer 1940
+4:05 Hitler Youth duty
+4:47 Sent to the countryside
+5:31 Letters from the East
+6:10 December 1941
+6:54 Bombs, cellars, forced labour
+7:53 Stalingrad and total war
+8:34 Schoolboys at the guns
+9:21 The Kassel firestorm
+10:04 The morning after
+10:54 1944: your battery
+11:50 The Volkssturm
+12:41 Refugees from the east
+13:30 Peace, without your brother
+14:18 The camps and Nuremberg
+15:15 The hunger winter
+16:30 Questionnaires and school
+17:26 New money, first vote
+18:24 Age 21
 
 Watch next: The Plot to Kill Hitler, explained.
 

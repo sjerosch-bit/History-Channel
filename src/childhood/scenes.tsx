@@ -10,7 +10,7 @@ import * as Y from "./icons5";
 import { WorldMap } from "../ww1/map";
 import { Flash, Pin, Snow, ease, lin, useT, xy } from "../ww1/scenes";
 import { Stamp } from "../ww2/scenes";
-import { EndCard, endCardAt, makeBeat } from "../series/common";
+import { EndCard, makeBeat } from "../series/common";
 import timings from "./timings.json";
 
 const beat = makeBeat(timings);
@@ -1231,7 +1231,8 @@ export const S24Balance: React.FC = () => {
   const dv = B(24, "divided");
   const me = B(24, "memories");
   const cs = B(24, "choose");
-  const end = endCardAt(timings);
+  const ask = B(24, "ask");
+  const end = B(24, "next");
   const lost = ["A brother", "A school", "A city"];
   return (
     <SceneFrame>
@@ -1274,8 +1275,9 @@ export const S24Balance: React.FC = () => {
       <Caption text="Millions never *grew up*" at={mk} out={dv - 0.3} size={100} top={70} />
       <Caption text="A *divided* country · Oct 1949" at={dv} out={me - 0.3} size={90} top={60} />
       <Caption text="What you *remember*" at={me} out={cs - 0.3} size={100} top={70} />
-      <Caption text="This time, *you choose*" at={cs} out={end - 0.3} size={110} top={70} />
-      <EndCard at={end} title="World War Two" />
+      <Caption text="This time, *you choose*" at={cs} out={ask - 0.3} size={110} top={70} />
+      <Caption text="What would *you* have done?" at={ask} out={end - 0.3} size={110} top={70} />
+      <EndCard at={end} title="Stalingrad" />
     </SceneFrame>
   );
 };
