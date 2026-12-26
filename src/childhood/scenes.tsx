@@ -164,7 +164,7 @@ export const S01Hook: React.FC = () => {
         <g opacity={win(t, 0, g - 0.2)}>
           <J.City x={560} y={380} s={8} opacity={0.6} />
           {[0, 1, 2, 3, 4].map((i) => (
-            <Y.Flame key={i} x={600 + i * 150} y={560 - (i % 2) * 60} s={1.6 + 0.12 * Math.sin(t * 5 + i)} color={C.red} />
+            <Y.Flame key={i} x={600 + i * 150} y={560 - (i % 2) * 60} s={1.6 + 0.12 * Math.sin(t * 5 + i)} color={C.yellow} />
           ))}
         </g>
         <g opacity={win(t, g, k - 0.2)}>

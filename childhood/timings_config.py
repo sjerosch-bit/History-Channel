@@ -177,3 +177,6 @@ BEATS = {
     "ask": "What would you have done in your place",
     "next": "And if you want to see the war",
 }
+
+# End screen after the last word: short, so the video does not end on a long silence.
+END_HOLD = 1.5

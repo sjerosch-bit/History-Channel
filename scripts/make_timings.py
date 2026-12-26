@@ -149,9 +149,11 @@ def main() -> None:
     ap.add_argument("--out", default="src/ww1/timings.json")
     args = ap.parse_args()
     scenes_cfg, beats_cfg = SCENES, BEATS
+    end_hold = END_HOLD
     if args.config:
         cfg = runpy.run_path(str(ROOT / args.config))
         scenes_cfg, beats_cfg = cfg["SCENES"], cfg["BEATS"]
+        end_hold = cfg.get("END_HOLD", END_HOLD)
 
     script_words = [w for w in (norm(x) for x in (ROOT / args.script).read_text().split()) if w]
     data = json.loads((ROOT / args.words).read_text())
@@ -189,7 +191,7 @@ def main() -> None:
         scenes.append({"id": n, "start": round(start, 3), "cue": phrase})
 
     audio_end = float(heard[-1]["end"])
-    total = round(audio_end + END_HOLD, 3)
+    total = round(audio_end + end_hold, 3)
     for i, s in enumerate(scenes):
         s["end"] = scenes[i + 1]["start"] if i + 1 < len(scenes) else total
 

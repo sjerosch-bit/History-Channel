@@ -1,6 +1,6 @@
 {
   "audioEnd": 1168.46,
-  "total": 1178.46,
+  "total": 1169.96,
   "scenes": [
     {
       "id": 1,
@@ -144,7 +144,7 @@
       "id": 24,
       "start": 1104.768,
       "cue": "So that is your war",
-      "end": 1178.46
+      "end": 1169.96
     }
   ],
   "beats": {

@@ -75,7 +75,7 @@ const BACKGROUNDS = [
   "radial-gradient(ellipse at 60% 50%, #4a2c5a 0%, #1b1022 55%, #07040a 100%)",
 ];
 /** First shot: the burning city, lit by the fire from below. */
-const FIRST_BACKGROUND = "radial-gradient(ellipse at 50% 80%, #c2401f 0%, #5a160e 45%, #1a0604 100%)";
+const FIRST_BACKGROUND = "radial-gradient(ellipse at 50% 85%, #f07a32 0%, #b8401c 40%, #5c1a0c 100%)";
 
 /** Camera per shot: [scale at start, scale at end, transform origin]. */
 const MOVES: [number, number, string][] = [
