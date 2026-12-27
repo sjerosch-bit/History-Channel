@@ -2,8 +2,9 @@
 
 THEMA: Deine Kindheit in Deutschland von 1939 bis 1949, in der Du-Form: mit 11 bei Kriegsbeginn in Kassel, mit 21 bei der ersten freien Bundestagswahl.
 
-TITEL: You're 11 When WW2 Begins (Your Life, Year by Year)
+TITEL: What Was It Like to Be a Kid in WW2 Germany?
 TITEL: What WW2 Was Really Like for a German Kid, Age 11 to 21
+TITEL: You're 11 When WW2 Begins (Your Life, Year by Year)
 TITEL: You Are 11 in 1939: Your Life Through WW2 and After
 TITEL: 10 Years of War and Hunger: Your Childhood from 1939
 TITEL: Your Life as a Child in WW2 Germany, Year by Year

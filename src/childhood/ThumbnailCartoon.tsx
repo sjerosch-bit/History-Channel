@@ -57,18 +57,6 @@ const Fire: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => (
   </g>
 );
 
-/** Bomber silhouette, seen from below. */
-const Bomber: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`} fill="#14101a" stroke="#14101a" strokeWidth={4} strokeLinejoin="round">
-    <path d="M-110 0 L110 0 L110 10 L-110 10 Z" />
-    <path d="M-12 -45 L12 -45 L14 60 L-14 60 Z" />
-    <path d="M-40 50 L40 50 L40 58 L-40 58 Z" />
-    {[-75, -35, 35, 75].map((ex) => (
-      <rect key={ex} x={ex - 6} y={-14} width={12} height={22} rx={4} />
-    ))}
-  </g>
-);
-
 const Boy: React.FC = () => (
   <g strokeLinejoin="round" strokeLinecap="round">
     {/* coat and scarf */}
@@ -110,7 +98,9 @@ const Boy: React.FC = () => (
     ))}
     {/* small open mouth */}
     <path d="M478 660 C495 630 548 630 565 660 C560 690 485 690 478 660 Z" fill="#5a1d17" stroke={INK} strokeWidth={8} />
-    {/* sweat drop */}
+    {/* sweat drops */}
+    <path d="M300 330 C288 356 284 374 300 381 C316 374 312 356 300 330 Z" fill="#bfe6ff" stroke={INK} strokeWidth={5} />
+    <path d="M760 600 C748 626 744 644 760 651 C776 644 772 626 760 600 Z" fill="#bfe6ff" stroke={INK} strokeWidth={5} />
     <path d="M770 380 C755 410 750 432 770 440 C790 432 785 410 770 380 Z" fill="#bfe6ff" stroke={INK} strokeWidth={5} />
   </g>
 );
@@ -139,9 +129,6 @@ export const KDThumbCartoon: React.FC = () => (
       {[[1150, 560, 170], [1400, 500, 210], [1700, 560, 190], [1880, 470, 160]].map(([cx, cy, r]) => (
         <circle key={cx} cx={cx} cy={cy} r={r} fill="#2a1a1f" opacity={0.75} stroke={INK} strokeWidth={5} />
       ))}
-      <Bomber x={1260} y={150} s={1.0} />
-      <Bomber x={1560} y={110} s={0.8} />
-      <Bomber x={1810} y={210} s={0.65} />
       <Houses y={1080} scale={1.0} fill="#3b2420" seed="back" glow={false} />
       {[760, 980, 1180, 1420, 1640, 1860].map((fx, i) => (
         <Fire key={fx} x={fx} y={760 + (i % 2) * 60} s={1.2 + (i % 3) * 0.25} />
@@ -155,8 +142,8 @@ export const KDThumbCartoon: React.FC = () => (
     </svg>
     <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: "absolute", inset: 0 }}>
       <g fontFamily={FONT} fontWeight={700} textAnchor="middle" fill={YELLOW} stroke={INK} strokeLinejoin="round" paintOrder="stroke fill">
-        <text x={1440} y={430} fontSize={230} strokeWidth={34} transform="rotate(-4 1440 430)">YOU'RE</text>
-        <text x={1440} y={830} fontSize={440} strokeWidth={44} transform="rotate(-4 1440 830)">11</text>
+        <text x={1390} y={270} fontSize={205} strokeWidth={28}>YOUR CITY</text>
+        <text x={1390} y={480} fontSize={205} strokeWidth={28}>IS BURNING</text>
       </g>
     </svg>
   </AbsoluteFill>
