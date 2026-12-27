@@ -11,3 +11,4 @@ out
 __pycache__
 models/
 .venv-tts
+.venv-img/

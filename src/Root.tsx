@@ -9,6 +9,7 @@ import { DDayVideo } from "./dday/DDayVideo";
 import { ChildhoodVideo } from "./childhood/ChildhoodVideo";
 import { KDThumbAge, KDThumbFlak, KDThumbSpan } from "./childhood/Thumbnail";
 import { KDThumbCartoon } from "./childhood/ThumbnailCartoon";
+import { BerlinCast, BerlinFrameCellar, BerlinFrameKitchen, BerlinFrameStreet, BerlinFrameTitle, BerlinThumb } from "./berlin/Overview";
 import childhoodTimings from "./childhood/timings.json";
 import { DDThumbClassic, DDThumbFailed, FRThumbClassic, FRThumbOrder, SGThumbClassic, SGThumbRat } from "./series/thumbs";
 import { VKThumbClassic, VKThumbClock, VKThumbClose } from "./valkyrie/Thumbnail";
@@ -109,6 +110,12 @@ export const RemotionRoot: React.FC = () => {
         <Still id="KDThumbSpan" component={KDThumbSpan} width={1920} height={1080} />
         <Still id="KDThumbFlak" component={KDThumbFlak} width={1920} height={1080} />
         <Still id="KDThumbCartoon" component={KDThumbCartoon} width={1920} height={1080} />
+        <Still id="BerlinCast" component={BerlinCast} width={1920} height={1080} />
+        <Still id="BerlinFrameStreet" component={BerlinFrameStreet} width={1920} height={1080} />
+        <Still id="BerlinFrameCellar" component={BerlinFrameCellar} width={1920} height={1080} />
+        <Still id="BerlinFrameTitle" component={BerlinFrameTitle} width={1920} height={1080} />
+        <Still id="BerlinFrameKitchen" component={BerlinFrameKitchen} width={1920} height={1080} />
+        <Still id="BerlinThumb" component={BerlinThumb} width={1920} height={1080} />
       </Folder>
     </>
   );
