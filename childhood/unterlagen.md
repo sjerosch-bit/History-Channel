@@ -169,7 +169,9 @@ Chapters
 17:26 New money, first vote
 18:24 Age 21
 
-Watch next: The Plot to Kill Hitler, explained.
+What would you have done in your place? Tell me in the comments.
+
+Watch next: the Battle of Stalingrad, explained.
 
 #WW2 #History #Germany
 

@@ -121,7 +121,9 @@ The narrator "you" is a composite character. The events, dates and numbers are h
 Chapters
 {chapters}
 
-Watch next: The Plot to Kill Hitler, explained.
+What would you have done in your place? Tell me in the comments.
+
+Watch next: the Battle of Stalingrad, explained.
 
 #WW2 #History #Germany"""
 
@@ -172,7 +174,7 @@ def main():
         "## Title (best first)", *[f"- {t}" for t in TITLES], "",
         "## Description", "", DESC.format(chapters=chapters_list(starts)), "",
         "## Tags", "ww2, world war 2, ww2 documentary, germany ww2, childhood in ww2, hitler youth, kassel, history, life in nazi germany, post war germany", "",
-        "## Files", "- Video: out/youre-11-when-ww2-begins.mp4 (1920x1080)",
+        "## Files", "- Video: out/youre-11-when-ww2-begins-v4.mp4 (1920x1080)",
         "- Thumbnail: childhood/thumbnails/KDThumbAge.png (1280x720; alternatives KDThumbSpan, KDThumbFlak)",
         "- Subtitles: childhood/subtitles.en.srt (upload as English captions)",
     ]
