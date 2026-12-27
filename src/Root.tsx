@@ -8,6 +8,7 @@ import { FranceVideo } from "./france/FranceVideo";
 import { DDayVideo } from "./dday/DDayVideo";
 import { ChildhoodVideo } from "./childhood/ChildhoodVideo";
 import { KDThumbAge, KDThumbFlak, KDThumbSpan } from "./childhood/Thumbnail";
+import { KDThumbCartoon } from "./childhood/ThumbnailCartoon";
 import childhoodTimings from "./childhood/timings.json";
 import { DDThumbClassic, DDThumbFailed, FRThumbClassic, FRThumbOrder, SGThumbClassic, SGThumbRat } from "./series/thumbs";
 import { VKThumbClassic, VKThumbClock, VKThumbClose } from "./valkyrie/Thumbnail";
@@ -107,6 +108,7 @@ export const RemotionRoot: React.FC = () => {
         <Still id="KDThumbAge" component={KDThumbAge} width={1920} height={1080} />
         <Still id="KDThumbSpan" component={KDThumbSpan} width={1920} height={1080} />
         <Still id="KDThumbFlak" component={KDThumbFlak} width={1920} height={1080} />
+        <Still id="KDThumbCartoon" component={KDThumbCartoon} width={1920} height={1080} />
       </Folder>
     </>
   );
